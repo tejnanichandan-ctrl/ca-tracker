@@ -5726,9 +5726,15 @@ async function renderClaudeTargets(){
   const todayIST = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
   let data;
   try{
-    const res = await fetch('targets.json?t='+Date.now(), {cache:'no-store'});
-    if(!res.ok) throw new Error(res.status);
-    data = await res.json();
+    // Same-site file on GitHub Pages; raw GitHub copy when opened elsewhere (e.g. as an artifact).
+    const urls = ['targets.json', 'https://raw.githubusercontent.com/tejnanichandan-ctrl/ca-tracker/main/targets.json'];
+    for(const u of urls){
+      try{
+        const res = await fetch(u+'?t='+Date.now(), {cache:'no-store'});
+        if(res.ok){ data = await res.json(); break; }
+      }catch(e){ /* try next */ }
+    }
+    if(!data) throw new Error('no targets');
   }catch(err){
     card.innerHTML = `<h3><span data-icon="target"></span>Today's targets</h3><div class="dash-empty">Couldn't load today's targets right now. Try refreshing.</div>`;
     card.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML = iconSvg(el.dataset.icon); });
