@@ -160,6 +160,24 @@
     display:flex;align-items:center;gap:8px;color:var(--ink);
   }
   .dash-empty{color:var(--ink-soft);font-size:0.84rem;font-weight:500;padding:10px 0;}
+  .ct-card{margin-bottom:16px;}
+  .ct-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .ct-head h3{margin:0;}
+  .ct-count{font-size:.82rem;font-weight:700;color:var(--ink-soft);}
+  .ct-note{font-size:.84rem;color:var(--ink-soft);margin:6px 0 4px;}
+  .ct-bar{height:8px;border-radius:99px;background:var(--border);overflow:hidden;margin:8px 0 4px;}
+  .ct-bar > div{height:100%;background:var(--success);border-radius:99px;transition:width .3s;}
+  .ct-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1.5px dashed var(--border);}
+  .ct-row:last-child{border-bottom:none;}
+  .ct-box{width:21px;height:21px;border:2.5px solid var(--border-strong);border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:var(--surface);}
+  .ct-row.done .ct-box{background:var(--success);border-color:var(--success);}
+  .ct-row.done .ct-box::after{content:'';width:7px;height:4px;border-left:2.5px solid #fff;border-bottom:2.5px solid #fff;transform:rotate(-45deg) translateY(-1px);}
+  .ct-row.done .ct-text{text-decoration:line-through;color:var(--ink-soft);}
+  .ct-text{font-weight:600;font-size:.88rem;}
+  .ct-subj{font-size:.72rem;color:var(--ink-soft);}
+  .ct-foot{font-size:.76rem;color:var(--ink-soft);margin-top:8px;}
+  .ct-next{margin-top:10px;font-size:.8rem;color:var(--ink-soft);}
+  .ct-next b{color:var(--ink);}
   .mini-event,.mini-todo{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1.5px dashed var(--border);}
   .mini-event:last-child,.mini-todo:last-child{border-bottom:none;}
   .mini-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;border:1.5px solid var(--border);}
@@ -2590,6 +2608,8 @@ html[data-style="horizon"] .sidebar .brand .brand-sub{color:var(--ink) !importan
       <div class="mood-track"><div class="mood-fill" id="moodFill" style="width:0%"></div></div>
       <span class="mood-pct" id="moodPct">0%</span>
     </div>
+
+    <div class="dash-card ct-card" id="claudeTargetsCard"></div>
 
     <div class="stats">
       <div class="stat"><div class="stat-top"><div class="n" id="statTotal">0</div><span class="stat-icon" data-icon="book"></span></div><div class="l">Total Topics</div></div>
@@ -5696,6 +5716,53 @@ const versionTagEl = document.getElementById('versionTag');
 if(versionTagEl) versionTagEl.textContent = ' · v' + APP_VERSION;
 renderMockChapterOptions();
 load();
+
+// Today's targets: set and ticked by Claude in targets.json (same repo).
+// Read-only here; tell Claude in the project chat what you finished.
+async function renderClaudeTargets(){
+  const card = document.getElementById('claudeTargetsCard');
+  if(!card) return;
+  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const todayIST = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
+  let data;
+  try{
+    const res = await fetch('targets.json?t='+Date.now(), {cache:'no-store'});
+    if(!res.ok) throw new Error(res.status);
+    data = await res.json();
+  }catch(err){
+    card.innerHTML = `<h3><span data-icon="target"></span>Today's targets</h3><div class="dash-empty">Couldn't load today's targets right now. Try refreshing.</div>`;
+    card.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML = iconSvg(el.dataset.icon); });
+    return;
+  }
+  const days = (data && data.days) || {};
+  const day = days[todayIST];
+  const later = Object.keys(days).filter(d=>d>todayIST).sort();
+  const nextKey = later[0];
+  const fmt = iso => new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
+  let body;
+  if(day && day.targets && day.targets.length){
+    const total = day.targets.length, done = day.targets.filter(t=>t.done).length;
+    const pct = Math.round(done/total*100);
+    body = `
+      <div class="ct-head"><h3><span data-icon="target"></span>Today's targets · ${fmt(todayIST)}</h3><span class="ct-count">${done}/${total} done</span></div>
+      ${day.note ? `<div class="ct-note">${esc(day.note)}</div>` : ''}
+      <div class="ct-bar"><div style="width:${pct}%"></div></div>
+      ${day.targets.map(t=>`
+        <div class="ct-row ${t.done?'done':''}">
+          <div class="ct-box"></div>
+          <div style="flex:1;"><div class="ct-text">${esc(t.text)}</div>${t.subject?`<div class="ct-subj">${esc(t.subject)}</div>`:''}</div>
+        </div>`).join('')}`;
+  } else {
+    body = `<h3><span data-icon="target"></span>Today's targets · ${fmt(todayIST)}</h3><div class="dash-empty">No targets set for today yet. Ask Claude in the project chat.</div>`;
+  }
+  if(nextKey && days[nextKey].targets && days[nextKey].targets.length){
+    body += `<div class="ct-next"><b>Next (${fmt(nextKey)}):</b> ${days[nextKey].targets.map(t=>esc(t.text)).join(' · ')}</div>`;
+  }
+  body += `<div class="ct-foot">Set by Claude. Tell Claude in the project chat what you finished and it ticks them here.</div>`;
+  card.innerHTML = body;
+  card.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML = iconSvg(el.dataset.icon); });
+}
+renderClaudeTargets();
 </script>
 </body>
 </html>
