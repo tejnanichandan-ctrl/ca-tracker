@@ -1,22 +1,110 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-15T10:30:00+05:30",
+  "updated": "2026-12-17T17:55:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
       "targets": [
-        { "subject": "Advanced Accounting", "text": "Intro to Accounting Standards & Framework (Lec 1)", "done": false },
-        { "subject": "Advanced Accounting", "text": "AS 13 Investments: Lec 2 to 5", "done": false },
-        { "subject": "Corporate and Other Laws", "text": "Preliminary (Companies Act): read + make short notes", "done": false },
-        { "subject": "Corporate and Other Laws", "text": "Incorporation of Company: first half", "done": false }
+        {
+          "subject": "Advanced Accounting",
+          "text": "Intro to Accounting Standards & Framework (Lec 1)",
+          "done": false
+        },
+        {
+          "subject": "Advanced Accounting",
+          "text": "AS 13 Investments: Lec 2 to 5",
+          "done": false
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "text": "Preliminary (Companies Act): read + make short notes",
+          "done": false
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "text": "Incorporation of Company: first half",
+          "done": false
+        }
       ]
     },
     "2026-12-16": {
       "note": "Finish AS 13 and Incorporation. Anything left from today moves here.",
       "targets": [
-        { "subject": "Advanced Accounting", "text": "AS 13 Investments: Lec 6 to 9 + practice questions", "done": false },
-        { "subject": "Corporate and Other Laws", "text": "Incorporation of Company: second half", "done": false },
-        { "subject": "Corporate and Other Laws", "text": "Revise Preliminary (R1)", "done": false }
+        {
+          "subject": "Advanced Accounting",
+          "text": "AS 13 Investments: Lec 6 to 9 + practice questions",
+          "done": false
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "text": "Incorporation of Company: second half",
+          "done": false
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "text": "Revise Preliminary (R1)",
+          "done": false
+        }
+      ]
+    },
+    "2026-12-17": {
+      "note": "Logged from your update. Great day: DT and FM both moving.",
+      "targets": [
+        {
+          "subject": "Income Tax",
+          "text": "Ch 1 Basic Concepts: old tax regime",
+          "done": true
+        },
+        {
+          "subject": "Financial Management",
+          "text": "FM basics (intro lectures)",
+          "done": true
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Leverage: started lectures",
+          "done": true
+        },
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": true
+        },
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya",
+          "done": true
+        }
+      ]
+    },
+    "2026-12-18": {
+      "note": "Carry on from today. Finish what you started before opening new chapters.",
+      "targets": [
+        {
+          "subject": "Income Tax",
+          "text": "Ch 1 Basic Concepts: new tax regime (sec 115BAC) + compare with old",
+          "done": false
+        },
+        {
+          "subject": "Income Tax",
+          "text": "Ch 1: solve ICAI module questions",
+          "done": false
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Leverage: next lectures (operating, financial, combined)",
+          "done": false
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Leverage: practice 5 questions",
+          "done": false
+        },
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga + Sudarshan Kriya",
+          "done": false
+        }
       ]
     }
   }
