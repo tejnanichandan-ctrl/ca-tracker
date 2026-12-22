@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light" data-style="horizon" data-look="studio">
+<html lang="en" data-theme="light" data-style="horizon" data-look="planner">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>CA Inter Dashboard</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Nunito:wght@500;600;700;800&family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Geist:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <style>
   :root{
     --bg:#FBF3D9;
@@ -2702,6 +2703,219 @@ html[data-style="horizon"] .sidebar .brand .brand-sub{color:var(--ink) !importan
   :root[data-look="studio"] .tab.main-tab:hover{padding-left:12px !important;}
   :root[data-look="studio"] .tab.main-tab.active::before{display:none !important;}
 }
+
+/* ===== PLANNER look (default) =====
+   Built on the Horizon layout, like Studio. Colours, type and card style from the Day Planner template
+   Sharda shared: cool white, navy ink, ultramarine for actions, clear tones per tile, Instrument Serif
+   headings over Geist. The hero landscape, day dial, tiles, My day and Needs attention are drawn by
+   renderPlanner(). Everything marked .pl-only shows in this look alone. */
+html:not([data-look="planner"]) .pl-only{display:none !important;}
+:root[data-look="planner"]{
+  --bg:#F2F4FA; --surface:#FFFFFF; --surface-alt:#F7F8FC; --ink:#0E1530; --ink-soft:#5A6283;
+  --border:#E4E7F1; --border-strong:#CFD5E6;
+  --shadow:0 1px 2px rgba(14,21,48,0.04), 0 16px 36px -22px rgba(14,21,48,0.22);
+  --shadow-lift:0 1px 2px rgba(14,21,48,0.04), 0 22px 44px -24px rgba(52,81,232,0.38);
+  --primary:#3451E8; --primary-soft:#E8ECFF; --accent:#D48A00; --accent-soft:#FFF3D1;
+  --success:#0E9F6E; --success-soft:#E0F6EC; --danger:#E5486A; --danger-soft:#FFE8EE;
+  --warning:#D48A00; --warning-soft:#FFF3D1; --revision:#7C5CFF; --revision-soft:#EFEAFF;
+  --gradient:linear-gradient(135deg,#3451E8 0%,#7C5CFF 70%,#A65CF5 100%); --sidebar-bg:#0E1530;
+  --txt-pink:#C22F51; --txt-accent:#8F5C00; --txt-success:#08734E; --txt-warning:#8F5C00;
+  --pl-blue:#3451E8; --pl-blue-s:#E3EAFF; --pl-coral:#C93557; --pl-coral-s:#FFE8EE; --pl-violet:#6A48F0; --pl-violet-s:#EEEAFF;
+  --pl-green:#087F57; --pl-green-s:#DDF5EA; --pl-sun:#996300; --pl-sun-s:#FFF4D4; --pl-sky:#1573BA; --pl-sky-s:#E3F1FF;
+  --pl-pink:#BF3A7F; --pl-pink-s:#FFE6F3; --pl-ink:#3A4370; --pl-ink-s:#EDF1F8; --pl-tile-track:rgba(255,255,255,0.85);
+  --pl-serif:'Instrument Serif',Georgia,serif; --pl-sans:'Geist','Inter',system-ui,sans-serif;
+  --pl-spring:cubic-bezier(0.34,1.56,0.64,1);
+}
+:root[data-look="planner"][data-theme="dark"]{
+  --bg:#0B0F1E; --surface:#141A2E; --surface-alt:#1B2239; --ink:#EEF1FB; --ink-soft:#A3ACCB;
+  --border:#262F4B; --border-strong:#3A4568;
+  --shadow:0 1px 2px rgba(0,0,0,0.3), 0 18px 36px -24px rgba(0,0,0,0.8); --shadow-lift:0 20px 44px -20px rgba(0,0,0,0.9);
+  --primary:#5F78FF; --primary-soft:#222C58; --accent:#F0AE35; --accent-soft:#392D18;
+  --success:#22B883; --success-soft:#14352F; --danger:#FF7390; --danger-soft:#3A1F30;
+  --warning:#F0AE35; --warning-soft:#392D18; --revision:#A48DFF; --revision-soft:#2A2453; --sidebar-bg:#10162A;
+  --txt-pink:#FF9DB2; --txt-accent:#F5C566; --txt-success:#5FDCAE; --txt-warning:#F5C566;
+  --pl-blue:#8FA1FF; --pl-blue-s:#222C58; --pl-coral:#FF8AA2; --pl-coral-s:#3A1F30; --pl-violet:#B09CFF; --pl-violet-s:#2A2453;
+  --pl-green:#3BCB98; --pl-green-s:#14352F; --pl-sun:#F0B44A; --pl-sun-s:#392D18; --pl-sky:#5DB7F7; --pl-sky-s:#15304C;
+  --pl-pink:#F283BA; --pl-pink-s:#3A1F38; --pl-ink:#AAB4D8; --pl-ink-s:#232B47; --pl-tile-track:rgba(255,255,255,0.13);
+}
+
+/* type */
+:root[data-look="planner"] body{font-family:var(--pl-sans) !important;letter-spacing:-0.005em;background:var(--bg) !important;}
+:root[data-look="planner"] :is(button,input,select,textarea){font-family:inherit !important;}
+:root[data-look="planner"] :is(h1,h2,.dash-card h3,.subject-head h2,.xp-main h3,.cal-month-label,.quote-text,.motiv-q,.modern-topbar-title,.paper-card .pc-name){font-family:var(--pl-serif) !important;font-weight:400 !important;letter-spacing:-0.012em !important;line-height:1.2;}
+:root[data-look="planner"] .dash-card h3{font-size:1.42rem !important;color:var(--ink) !important;}
+:root[data-look="planner"] .subject-head h2{font-size:1.35rem !important;}
+:root[data-look="planner"] .xp-main h3{font-size:1.4rem !important;}
+:root[data-look="planner"] .paper-card .pc-name{font-size:1.15rem !important;}
+:root[data-look="planner"] .quote-text{font-size:1.45rem !important;font-style:italic;}
+:root[data-look="planner"] :is(.countdown-num,.heat-num b,.task-stat .n,.analytics-stat .n,.revcount-n,.timer-display,.xp-tile b,.xp-lvl b,.mock-score-circle){font-family:var(--pl-serif) !important;font-weight:400 !important;letter-spacing:-0.02em !important;font-variant-numeric:tabular-nums;}
+:root[data-look="planner"] .countdown-num{font-size:3.6rem !important;color:var(--primary) !important;line-height:1;}
+:root[data-look="planner"] .timer-display{font-size:4.2rem !important;line-height:1.05;color:var(--ink) !important;}
+
+/* top bar and side rail */
+:root[data-look="planner"] .modern-topbar{background:rgba(242,244,250,0.82) !important;backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--border) !important;}
+:root[data-look="planner"][data-theme="dark"] .modern-topbar{background:rgba(11,15,30,0.82) !important;}
+:root[data-look="planner"] .modern-topbar-title{font-size:1.45rem !important;color:var(--ink) !important;}
+:root[data-look="planner"] .brand-mark{background:var(--gradient) !important;border-radius:13px !important;box-shadow:none !important;}
+:root[data-look="planner"] .modern-topbar button:not(.cta-btn),:root[data-look="planner"] .today-badge{border:1px solid var(--border) !important;box-shadow:none !important;background:var(--surface) !important;color:var(--ink) !important;}
+:root[data-look="planner"] .today-badge *{color:var(--ink) !important;}
+:root[data-look="planner"] .cta-btn{background:var(--primary) !important;border-radius:999px !important;box-shadow:none !important;font-weight:500 !important;}
+:root[data-look="planner"][data-theme="dark"] .cta-btn{background:#4560F0 !important;}
+:root[data-look="planner"] .top-avatar,:root[data-look="planner"] .side-avatar{background:var(--gradient) !important;color:#fff !important;font-family:var(--pl-serif) !important;font-weight:400 !important;}
+:root[data-look="planner"] .sidebar{background:var(--sidebar-bg) !important;box-shadow:none !important;border-right:none !important;}
+:root[data-look="planner"][data-theme="dark"] .sidebar{border-right:1px solid var(--border) !important;}
+:root[data-look="planner"] .sidebar .brand{display:none !important;}
+:root[data-look="planner"] .side-profile{background:#1C2547 !important;border:none !important;}
+:root[data-look="planner"] .side-profile *{color:#fff !important;}
+:root[data-look="planner"] .side-profile .side-pmail{color:#A9B3D6 !important;}
+:root[data-look="planner"] .side-label{color:#8F9AC2 !important;}
+:root[data-look="planner"] .tab.main-tab,:root[data-look="planner"] .tab.main-tab .mt-label{font-family:var(--pl-sans) !important;}
+:root[data-look="planner"] .tab.main-tab{color:#B9C2E2 !important;font-weight:500;}
+:root[data-look="planner"] .tab.main-tab:hover{background:#1C2547 !important;color:#fff !important;}
+:root[data-look="planner"] .tab.main-tab.active,:root[data-look="planner"] .tab.main-tab.active:nth-of-type(n),:root[data-look="planner"][data-theme="dark"] .tab.main-tab.active,:root[data-look="planner"][data-theme="dark"] .tab.main-tab.active:hover{background:#fff !important;color:#0E1530 !important;box-shadow:none !important;}
+:root[data-look="planner"] .tab.main-tab.active .mt-label,:root[data-look="planner"][data-theme="dark"] .tab.main-tab.active .mt-label{color:#0E1530 !important;}
+:root[data-look="planner"] .tab.main-tab.active .mt-icon *,:root[data-look="planner"][data-theme="dark"] .tab.main-tab.active .mt-icon *{color:#3451E8 !important;}
+:root[data-look="planner"] .tab.main-tab.active::before{display:none !important;}
+:root[data-look="planner"] .mt-icon{transition:transform .35s var(--pl-spring);}
+:root[data-look="planner"] .tab.main-tab:hover .mt-icon{transform:translateY(-2px) rotate(-8deg);}
+:root[data-look="planner"] .side-foot{background:#1C2547 !important;border:none !important;}
+:root[data-look="planner"] .side-foot b{color:#FFC53D !important;}
+:root[data-look="planner"] .side-foot span{color:#D5DBF2 !important;}
+
+/* cards, buttons, inputs shared by every section */
+:root[data-look="planner"] :is(.dash-card,.paper-card,.qa-btn,.stat,.lib-fcard,.heat-card,.subject,.mock-item,.task-stat,.analytics-stat,.revcount-item,.rev-date-col,.pass-block,.cal-day-panel,.todo-add,footer){border:1px solid var(--border) !important;border-radius:22px !important;box-shadow:var(--shadow) !important;background:var(--surface) !important;transition:box-shadow .3s ease,border-color .3s ease,transform .2s ease !important;}
+:root[data-look="planner"] :is(.paper-card,.qa-btn):hover{transform:translateY(-3px);box-shadow:var(--shadow-lift) !important;}
+:root[data-look="planner"] :is(.mini-form button,.bm-act,.quick-add button,.habit-add button,.countdown-set button,.add-row button,.cal-add-form button,.todo-add button,.lib-btn:not(.alt),.primary-btn,#timerToggleBtn){background:var(--primary) !important;color:#fff !important;border-radius:999px !important;border-color:transparent !important;box-shadow:none !important;font-weight:500 !important;}
+:root[data-look="planner"][data-theme="dark"] :is(.mini-form button,.bm-act,.quick-add button,.habit-add button,.countdown-set button,.add-row button,.cal-add-form button,.todo-add button,.lib-btn:not(.alt),.primary-btn,#timerToggleBtn){background:#4560F0 !important;}
+:root[data-look="planner"] :is(.cal-nav-btn,.cal-head button,.cal-nav button,#calPrev,#calNext,#revDatePrev,#revDateNext,#timerResetBtn,.quote-shuffle-btn,.lib-btn.alt){background:var(--surface) !important;color:var(--ink) !important;border:1px solid var(--border-strong) !important;border-radius:999px !important;box-shadow:none !important;font-weight:500 !important;}
+:root[data-look="planner"] :is(input,select,textarea):focus{border-color:var(--primary) !important;box-shadow:0 0 0 3px rgba(91,91,246,0.18) !important;outline:none;}
+:root[data-look="planner"] #trackerSearch{border:none !important;background:transparent !important;box-shadow:none !important;}
+:root[data-look="planner"] :is(button,a,.tab,.pl-tile,.pl-need):focus-visible{outline:2px solid var(--primary) !important;outline-offset:2px;}
+:root[data-look="planner"] :is(.xp-bar,.mcq-bar,.pc-bar,.habit-progress-track){background:var(--pl-ink-s) !important;border:none !important;}
+:root[data-look="planner"] :is(.xp-bar i,.mcq-bar i,.pc-bar i,.habit-progress-fill){background:var(--gradient) !important;}
+:root[data-look="planner"] .xp-lvl{background:var(--gradient) !important;}
+:root[data-look="planner"] .habit-check.checked{background:var(--success) !important;border-color:var(--success) !important;}
+:root[data-look="planner"] .heat-cell.l1{background:#D6DEFF} :root[data-look="planner"] .heat-cell.l2{background:#9DAEFF} :root[data-look="planner"] .heat-cell.l3{background:#5F78FF} :root[data-look="planner"] .heat-cell.l4{background:#2238C2}
+:root[data-look="planner"][data-theme="dark"] .heat-cell.l1{background:#28346B} :root[data-look="planner"][data-theme="dark"] .heat-cell.l2{background:#3E50B0} :root[data-look="planner"][data-theme="dark"] .heat-cell.l3{background:#5F78FF} :root[data-look="planner"][data-theme="dark"] .heat-cell.l4{background:#A9B7FF}
+
+/* Today page: one 12-column grid. The hero, tiles and Needs attention replace the old banner and stat rows. */
+:root[data-look="planner"] #section-dashboard > :is(.mood-banner,.stats,.rq-banner){display:none !important;}
+:root[data-look="planner"] #section-dashboard.active{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px;align-items:start;}
+:root[data-look="planner"] #section-dashboard > .dash-grid{display:contents;}
+:root[data-look="planner"] #section-dashboard > *,:root[data-look="planner"] #section-dashboard > .dash-grid > *{grid-column:span 12;margin:0 !important;order:50;min-width:0;}
+:root[data-look="planner"] #plHero{order:1 !important;} :root[data-look="planner"] #plTiles{order:2 !important;}
+:root[data-look="planner"] #section-dashboard > #claudeTargetsCard{order:3;grid-column:span 7;}
+:root[data-look="planner"] #section-dashboard > .pl-side{order:4;grid-column:span 5;display:grid;gap:18px;}
+:root[data-look="planner"] #section-dashboard .c-timer{order:10;grid-column:span 4;text-align:center;} :root[data-look="planner"] .c-timer h3{text-align:left;}
+:root[data-look="planner"] #section-dashboard .c-todos{order:11;grid-column:span 4;} :root[data-look="planner"] #section-dashboard .c-habits{order:12;grid-column:span 4;}
+:root[data-look="planner"] #section-dashboard .c-events{order:13;grid-column:span 4;} :root[data-look="planner"] #section-dashboard .c-week{order:14;grid-column:span 4;} :root[data-look="planner"] #section-dashboard .c-count{order:15;grid-column:span 4;}
+:root[data-look="planner"] #section-dashboard .c-subjects,:root[data-look="planner"] #section-dashboard .c-split{order:16;grid-column:span 6;}
+:root[data-look="planner"] #section-dashboard #xpCard{order:20;} :root[data-look="planner"] #section-dashboard #qaRow{order:21;}
+:root[data-look="planner"] #section-dashboard > .heat-card{order:22;}
+:root[data-look="planner"] #section-dashboard #mcqCard,:root[data-look="planner"] #section-dashboard #bmCard{order:23;grid-column:span 6;}
+:root[data-look="planner"] #section-dashboard .c-quote,:root[data-look="planner"] #section-dashboard .c-news{order:24;grid-column:span 6;}
+
+/* hero landscape */
+.pl-hero{position:relative;overflow:hidden;border-radius:26px;min-height:270px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:28px 30px;isolation:isolate;color:var(--h-ink);
+  --h-ink:#0E1530;--h-s1:#BBDDFF;--h-s2:#EEF7FF;--h-m1:#A9C4EE;--h-m2:#7FA3E0;--h-g1:#8FD3B4;--h-g2:#4DB38A;--h-g3:#1F8566;--h-orb:#FFC53D;--h-cloud:#fff;--h-plate:rgba(255,255,255,0.72);--h-track:rgba(14,21,48,0.12);--h-star:0;}
+.pl-hero[data-phase="dawn"]{--h-s1:#C9D8FF;--h-s2:#FFE3DA;--h-m1:#C7B9EC;--h-m2:#A296DC;--h-g1:#A9D9C4;--h-g2:#68BB9D;--h-g3:#2F8C74;--h-orb:#FFB067;}
+.pl-hero[data-phase="dusk"]{--h-s1:#C4BBFF;--h-s2:#FFD3B8;--h-m1:#B58BD6;--h-m2:#8762BE;--h-g1:#6D70C0;--h-g2:#46519F;--h-g3:#29336F;--h-orb:#FF8A5C;}
+.pl-hero[data-phase="night"]{--h-ink:#fff;--h-s1:#0E1530;--h-s2:#34438C;--h-m1:#3A4A92;--h-m2:#2B3877;--h-g1:#235A67;--h-g2:#17434F;--h-g3:#0D2A38;--h-orb:#FFF1C9;--h-cloud:#5D6BB0;--h-plate:rgba(14,21,48,0.62);--h-track:rgba(255,255,255,0.18);--h-star:1;}
+.pl-scene{position:absolute;inset:0;width:100%;height:100%;z-index:-1;}
+.pl-scene .paper{filter:drop-shadow(0 -3px 5px rgba(14,21,48,0.14));}
+.pl-star{opacity:var(--h-star);}
+.pl-eyebrow{font-size:.7rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;}
+:root[data-look="planner"] .pl-hero h1{font-size:clamp(2.1rem,4.4vw,3.3rem) !important;line-height:1.04;margin:6px 0 8px;color:var(--h-ink) !important;}
+.pl-hero p{margin:0;font-size:.98rem;font-weight:500;max-width:52ch;line-height:1.45;}
+.pl-dial{flex:0 0 auto;width:148px;height:148px;border-radius:50%;background:var(--h-plate);position:relative;}
+.pl-dial svg{width:100%;height:100%;display:block;}
+.pl-dial-t{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;}
+.pl-dial-t b{font-family:var(--pl-serif);font-weight:400;font-size:1.8rem;font-variant-numeric:tabular-nums;}
+.pl-dial-t small{font-size:.68rem;font-weight:600;}
+
+/* tiles */
+.pl-tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;}
+.pl-tile{border:none;text-align:left;border-radius:20px;padding:16px;background:var(--t-s);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:2px;min-width:0;transition:transform .2s var(--pl-spring),box-shadow .2s;}
+.pl-tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -22px rgba(20,23,28,0.45);}
+.pl-tile-h{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;color:var(--t);}
+.pl-tile b{font-family:var(--pl-serif);font-weight:400;font-size:2.1rem;line-height:1.1;letter-spacing:-.02em;}
+.pl-tile b small{font-size:1.1rem;color:var(--ink-soft);}
+.pl-tile-s{font-size:.76rem;color:var(--ink-soft);line-height:1.35;}
+.pl-tile-bar{height:6px;border-radius:9px;background:var(--pl-tile-track);overflow:hidden;margin:6px 0 4px;}
+.pl-tile-bar i{display:block;height:100%;border-radius:9px;background:var(--t);transition:width .6s ease;}
+:root[data-look="planner"] [data-tone="blue"]{--t:var(--pl-blue);--t-s:var(--pl-blue-s);} :root[data-look="planner"] [data-tone="coral"]{--t:var(--pl-coral);--t-s:var(--pl-coral-s);}
+:root[data-look="planner"] [data-tone="violet"]{--t:var(--pl-violet);--t-s:var(--pl-violet-s);} :root[data-look="planner"] [data-tone="green"]{--t:var(--pl-green);--t-s:var(--pl-green-s);}
+:root[data-look="planner"] [data-tone="sun"]{--t:var(--pl-sun);--t-s:var(--pl-sun-s);} :root[data-look="planner"] [data-tone="sky"]{--t:var(--pl-sky);--t-s:var(--pl-sky-s);}
+:root[data-look="planner"] [data-tone="pink"]{--t:var(--pl-pink);--t-s:var(--pl-pink-s);} :root[data-look="planner"] [data-tone="ink"]{--t:var(--pl-ink);--t-s:var(--pl-ink-s);}
+
+/* today's targets */
+:root[data-look="planner"] .ct-count{background:var(--primary-soft);color:var(--pl-blue);padding:4px 12px;border-radius:999px;font-size:.78rem;font-weight:600;}
+:root[data-look="planner"] .ct-note{font-size:.88rem;line-height:1.5;}
+:root[data-look="planner"] .ct-bar{background:var(--pl-ink-s);}
+:root[data-look="planner"] .ct-bar > div{background:var(--gradient);}
+:root[data-look="planner"] .ct-row{border-bottom:1px solid var(--border) !important;padding:11px 0;}
+:root[data-look="planner"] .ct-row:last-of-type{border-bottom:none !important;}
+:root[data-look="planner"] .ct-box{border:1.5px solid var(--border-strong) !important;border-radius:7px;}
+:root[data-look="planner"] .ct-row.done .ct-box{background:var(--success);border-color:var(--success) !important;}
+:root[data-look="planner"] .ct-text{font-weight:500;font-size:.94rem;line-height:1.4;}
+:root[data-look="planner"] .ct-subj{display:inline-block;margin-top:5px;padding:2px 9px;border-radius:999px;background:var(--t-s);color:var(--t);font-weight:600;font-size:.72rem;}
+:root[data-look="planner"] .ct-next{background:var(--surface-alt);border-radius:14px;padding:11px 13px;line-height:1.5;}
+
+/* my day + needs attention */
+.pl-hours{display:flex;align-items:flex-end;gap:3px;height:46px;margin:12px 0 4px;}
+.pl-hours i{flex:1;border-radius:4px;background:var(--pl-ink-s);height:100%;position:relative;overflow:hidden;}
+.pl-hours i::after{content:'';position:absolute;left:0;right:0;bottom:0;height:var(--f);background:var(--pl-blue);border-radius:4px;}
+.pl-hours i.now{box-shadow:0 0 0 2px var(--pl-coral);}
+.pl-hours-l{display:flex;justify-content:space-between;font-size:.7rem;color:var(--ink-soft);margin-bottom:8px;}
+.pl-slot{display:grid;grid-template-columns:70px 4px 1fr auto;gap:10px;align-items:center;padding:8px 0;font-size:.88rem;}
+.pl-slot time{font-size:.76rem;color:var(--ink-soft);font-variant-numeric:tabular-nums;line-height:1.35;}
+.pl-slot > i{align-self:stretch;border-radius:4px;background:var(--c,var(--t));min-height:28px;}
+.pl-slot span{font-weight:500;line-height:1.35;min-width:0;overflow-wrap:anywhere;}
+.pl-slot.past span{color:var(--ink-soft);} .pl-slot.done span{text-decoration:line-through;color:var(--ink-soft);}
+.pl-now{font-size:.68rem;font-weight:600;font-style:normal;color:var(--pl-coral);background:var(--pl-coral-s);padding:2px 8px;border-radius:999px;}
+.pl-link{border:1px solid var(--border-strong);background:var(--surface);color:var(--ink);border-radius:999px;min-height:38px;padding:0 16px;font-size:.84rem;font-weight:500;cursor:pointer;margin-top:10px;}
+.pl-need{display:flex;width:100%;border:none;background:none;text-align:left;color:var(--ink);align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer;font-size:.88rem;min-height:44px;}
+.pl-need:last-child{border-bottom:none;}
+.pl-need > i{width:32px;height:32px;flex:none;border-radius:11px;background:var(--t-s);color:var(--t);display:flex;align-items:center;justify-content:center;}
+.pl-need span{font-weight:500;line-height:1.35;min-width:0;overflow-wrap:anywhere;} .pl-need small{display:block;font-weight:400;font-size:.76rem;color:var(--ink-soft);}
+
+/* motion */
+:root[data-look="planner"] .main-section.active > *{animation:pl-in .35s ease-out backwards;}
+@keyframes pl-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pl-drift{from{transform:translateX(-220px)}to{transform:translateX(1420px)}}
+@keyframes pl-twinkle{0%,100%{opacity:.3}50%{opacity:1}}
+@keyframes pl-wave{0%,100%{transform:skewY(0)}50%{transform:skewY(-7deg)}}
+.pl-cloud{animation:pl-drift 90s linear infinite;} .pl-cloud.b{animation-duration:130s;}
+.pl-hero[data-phase="night"] .pl-star{animation:pl-twinkle 3.4s ease-in-out infinite;} .pl-star:nth-child(3n){animation-delay:-1.2s !important;}
+.pl-flag{transform-box:fill-box;transform-origin:left center;animation:pl-wave 3s ease-in-out infinite;}
+@media (prefers-reduced-motion:reduce){
+  :root[data-look="planner"] *,:root[data-look="planner"] *::before,:root[data-look="planner"] *::after{animation:none !important;transition:none !important;}
+}
+@media (max-width:1180px){
+  :root[data-look="planner"] #section-dashboard > :is(#claudeTargetsCard,.pl-side){grid-column:span 12;}
+  :root[data-look="planner"] #section-dashboard :is(.c-timer,.c-todos,.c-habits,.c-events,.c-week,.c-count){grid-column:span 6;}
+  .pl-tiles{grid-template-columns:repeat(6,minmax(0,1fr));} .pl-tile{grid-column:span 2;} .pl-tile:nth-child(-n+2){grid-column:span 3;}
+}
+/* phone and small tablet: sections move to a bar at the bottom, within thumb reach */
+@media (max-width:820px){
+  :root[data-look="planner"] .sidebar{position:fixed !important;top:auto !important;left:0;right:0;bottom:0;z-index:60;width:100% !important;height:auto !important;padding:6px 8px calc(6px + env(safe-area-inset-bottom)) !important;overflow:visible;border-radius:20px 20px 0 0;}
+  :root[data-look="planner"] .side-nav{gap:2px !important;padding-bottom:0 !important;scrollbar-width:none;}
+  :root[data-look="planner"] .side-nav::-webkit-scrollbar{display:none;}
+  :root[data-look="planner"] .tab.main-tab{flex-direction:column !important;gap:3px !important;padding:7px 6px !important;min-width:74px;min-height:50px;justify-content:center !important;}
+  :root[data-look="planner"] .tab.main-tab .mt-label{font-size:.68rem !important;white-space:nowrap;}
+  :root[data-look="planner"] .content{padding:14px 14px calc(96px + env(safe-area-inset-bottom)) !important;width:100%;min-width:0;}
+  :root[data-look="planner"] .modern-topbar-title{display:block !important;}
+  :root[data-look="planner"] .modern-topbar{position:sticky;top:0;z-index:50;}
+}
+@media (max-width:640px){
+  :root[data-look="planner"] #section-dashboard.active{gap:14px;}
+  :root[data-look="planner"] #section-dashboard > .dash-grid > .dash-card{grid-column:span 12 !important;}
+  .pl-hero{min-height:330px;padding:22px 20px;flex-direction:column;justify-content:flex-start;background:var(--h-s1);}
+  .pl-scene{top:auto;bottom:0;height:62%;}
+  .pl-dial{position:absolute;right:16px;bottom:16px;width:116px;height:116px;} .pl-dial-t b{font-size:1.4rem;} .pl-dial-t small{font-size:.62rem;}
+  .pl-tiles{gap:10px;} .pl-tile{grid-column:span 3 !important;padding:14px;} .pl-tile:first-child{grid-column:span 6 !important;}
+  :root[data-look="planner"] :is(input,select,textarea){font-size:16px !important;}
+}
 </style>
 </head>
 <body>
@@ -2752,6 +2966,8 @@ html[data-style="horizon"] .sidebar .brand .brand-sub{color:var(--ink) !importan
   <main class="content">
 
   <div id="section-dashboard" class="main-section active">
+    <div class="pl-hero pl-only" id="plHero"></div>
+    <div class="pl-tiles pl-only" id="plTiles"></div>
     <div class="mood-banner">
       <span class="mood-icon" id="moodIconWrap"></span>
       <span class="mood-text" id="moodText">Let's begin your revision journey.</span>
@@ -2760,6 +2976,10 @@ html[data-style="horizon"] .sidebar .brand .brand-sub{color:var(--ink) !importan
     </div>
 
     <div class="dash-card ct-card" id="claudeTargetsCard"></div>
+    <div class="pl-side pl-only">
+      <div class="dash-card" id="plDay"></div>
+      <div class="dash-card" id="plNeeds"></div>
+    </div>
 
     <div class="stats">
       <div class="stat"><div class="stat-top"><div class="n" id="statTotal">0</div><span class="stat-icon" data-icon="book"></span></div><div class="l">Total Topics</div></div>
@@ -2795,23 +3015,23 @@ html[data-style="horizon"] .sidebar .brand .brand-sub{color:var(--ink) !importan
     </div>
 
     <div class="dash-grid">
-      <div class="dash-card">
+      <div class="dash-card c-count">
         <h3><span data-icon="flag"></span>Exam Countdown</h3>
         <div id="examCountdownBody"></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-quote">
         <h3><span data-icon="spark"></span>Daily Motivation</h3>
         <div id="quoteBody"></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-events">
         <h3><span data-icon="calendar"></span>Today &amp; Upcoming</h3>
         <div id="dashEvents"></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-news">
         <h3><span data-icon="newspaper"></span>Tax &amp; Finance Updates</h3>
         <div id="newsLinksBody"></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-todos">
         <h3><span data-icon="check"></span>On Your Plate</h3>
         <div id="dashTodos"></div>
         <div class="quick-add">
@@ -2819,20 +3039,20 @@ html[data-style="horizon"] .sidebar .brand .brand-sub{color:var(--ink) !importan
           <button id="quickTodoBtn">Add</button>
         </div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-week">
         <h3><span data-icon="trending"></span>This Week's Activity</h3>
         <div class="chart-row" id="activityChart"></div>
         <div class="streak-line"><span data-icon="flame"></span><span id="streakLine">0-day streak</span></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-subjects">
         <h3><span data-icon="book"></span>Subject Progress</h3>
         <div id="subjectProgressBody"></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-split">
         <h3><span data-icon="target"></span>Revision Split</h3>
         <div id="revisionSplitBody"></div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-habits">
         <h3><span data-icon="flame"></span>Habits <span style="font-weight:400;color:var(--ink-soft);font-size:0.72rem;" id="habitsCountLabel"></span></h3>
         <div class="habit-progress-track"><div class="habit-progress-fill" id="habitsProgressFill" style="width:0%"></div></div>
         <div id="habitsBody"></div>
@@ -2841,7 +3061,7 @@ html[data-style="horizon"] .sidebar .brand .brand-sub{color:var(--ink) !importan
           <button id="habitAddBtn">Add</button>
         </div>
       </div>
-      <div class="dash-card">
+      <div class="dash-card c-timer">
         <h3><span data-icon="clock"></span>Focus Timer</h3>
         <div class="timer-display" id="timerDisplay">25:00</div>
         <div class="timer-mode" id="timerMode">Focus session</div>
@@ -3302,7 +3522,7 @@ let selectedCalDate = null;
 let todoFilter = 'all';
 let editingTodoId = null;
 let reschedulingTodoId = null;
-let examDate = '2027-05-01';
+let examDate = '2027-05-04';
 let mockTests = [];
 let habits = [
   {id:'h1', name:'Morning Study Session'},
@@ -3315,7 +3535,7 @@ let habitLog = {};
 let editingDateKey = null;
 let hideCompleted = false;
 let theme = 'light';
-let visualStyle = 'studio';
+let visualStyle = 'planner';
 
 /* ============ VERSION HISTORY ============
    1.0.0 — Initial dashboard: Dashboard/Calendar/To-Do/CA Tracker, spaced revision, lecture tracking
@@ -3324,13 +3544,14 @@ let visualStyle = 'studio';
    1.3.0 — Neo-brutalist redesign + classic-theme toggle; fixed dark-mode text-contrast bug
            on badges/tags/pills; brutalist dark mode redesigned to keep cards light (matches
            reference behavior) instead of inverting, avoiding the contrast issue entirely
+   1.4.0 — Planner look (default): hero with day dial, tiles, My day, Needs attention; phone layout
    ------------------------------------------
    Versioning: MAJOR.MINOR.PATCH
    MAJOR — a visual/structural overhaul (new theme system, layout rebuild)
    MINOR — a new feature (new tab, new tracked data type, new card)
    PATCH — bug fixes, wording, small tweaks, no new capability
 */
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.4.0';
 let activityDates = {};
 let sessionsCompleted = 0;
 let timerSeconds = 25*60;
@@ -4060,6 +4281,7 @@ function renderDashboardExtras(){
   `).join('') : `<div class="dash-empty">Nothing urgent today — add a task below.</div>`;
 
   renderActivityChart();
+  renderPlanner();
 }
 
 function renderActivityChart(){
@@ -4524,7 +4746,7 @@ function renderTimer(){
 function tickTimer(){
   timerSeconds--;
   if(timerSeconds<=0){
-    if(timerMode==='work'){ sessionsCompleted++; logActivity(); renderStats(); save(); }
+    if(timerMode==='work'){ sessionsCompleted++; logActivity(); renderStats(); renderPlanner(); save(); }
     timerMode = timerMode==='work' ? 'break' : 'work';
     timerSeconds = timerMode==='work' ? 25*60 : 5*60;
   }
@@ -4740,6 +4962,7 @@ function renderExamCountdown(){
         if(!val) return;
         examDate = val;
         renderExamCountdown();
+        renderPlanner();
         save();
       });
     }
@@ -4762,6 +4985,7 @@ function renderExamCountdown(){
       if(!val) return;
       examDate = val;
       renderExamCountdown();
+      renderPlanner();
       save();
     });
   }
@@ -5218,10 +5442,11 @@ function toggleThemeHandler(){
   save();
 }
 function toggleStyleHandler(){
-  const order = ['studio','scholar','focus','horizon','brutalist','classic','modern'];
+  const order = ['planner','studio','scholar','focus','horizon','brutalist','classic','modern'];
   const idx = order.indexOf(visualStyle);
   visualStyle = order[(idx+1) % order.length];
   applyVisualStyle();
+  renderPlanner();
   save();
 }
 document.getElementById('themeToggleBtn').addEventListener('click', toggleThemeHandler);
@@ -5341,11 +5566,12 @@ function applyTheme(){
 }
 
 function applyVisualStyle(){
-  // Studio is built on the Horizon layout, with its own palette, type and motion layered on top.
-  document.documentElement.setAttribute('data-style', visualStyle==='studio' ? 'horizon' : visualStyle);
-  if(visualStyle==='studio') document.documentElement.setAttribute('data-look','studio');
+  // Planner and Studio are built on the Horizon layout, each with its own palette, type and motion layered on top.
+  const layered = visualStyle==='planner' || visualStyle==='studio';
+  document.documentElement.setAttribute('data-style', layered ? 'horizon' : visualStyle);
+  if(layered) document.documentElement.setAttribute('data-look', visualStyle);
   else document.documentElement.removeAttribute('data-look');
-  const label = {studio:'Studio look', brutalist:'Bold look', classic:'Classic look', modern:'MyCAPlanner look', scholar:'Scholar look', focus:'Focus look', horizon:'Horizon look'}[visualStyle] || 'Switch look';
+  const label = {planner:'Planner look', studio:'Studio look', brutalist:'Bold look', classic:'Classic look', modern:'MyCAPlanner look', scholar:'Scholar look', focus:'Focus look', horizon:'Horizon look'}[visualStyle] || 'Switch look';
   ['styleToggleBtn','styleToggleBtn2'].forEach(id=>{
     const btn = document.getElementById(id);
     if(btn){
@@ -5390,7 +5616,7 @@ async function storageGet(key){
 async function save(){
   const note = document.getElementById('saveNote');
   const result = await storageSet(STORAGE_KEY, JSON.stringify({
-    state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, studioSeen:true
+    state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, plannerSeen:true
   }));
   if(result.ok && result.mode==='cloud'){
     note.textContent = 'Saved to your Claude account';
@@ -5411,13 +5637,14 @@ async function load(){
       todos = parsed.todos || [];
       events = parsed.events || [];
       theme = parsed.theme || 'light';
-      visualStyle = parsed.visualStyle || 'studio';
-      // One-time switch to the new Studio look; the palette button still cycles the older looks.
-      if(!parsed.studioSeen) visualStyle = 'studio';
+      visualStyle = parsed.visualStyle || 'planner';
+      // One-time switch to the new Planner look; the palette button still cycles the older looks.
+      if(!parsed.plannerSeen) visualStyle = 'planner';
       activityDates = parsed.activityDates || {};
       sessionsCompleted = parsed.sessionsCompleted || 0;
-      examDate = parsed.examDate || '2027-05-01';
-      if(examDate==='2027-01-15') examDate = '2027-05-01';
+      // ICAI notice of 21 Dec 2026: Group I starts on 4 May 2027. Earlier defaults move to it.
+      examDate = parsed.examDate || '2027-05-04';
+      if(examDate==='2027-01-15' || examDate==='2027-05-01') examDate = '2027-05-04';
       mockTests = parsed.mockTests || [];
       habits = parsed.habits || habits;
       habitLog = parsed.habitLog || {};
@@ -5715,6 +5942,7 @@ function renderPapers(){
   }).join('');
 }
 function renderRqBanner(){
+  renderPlanner();
   const el = document.getElementById('rqBanner'); if(!el) return;
   const today = todayISO();
   const days = examDate ? daysBetween(today, examDate) : null;
@@ -5872,7 +6100,144 @@ if(versionTagEl) versionTagEl.textContent = ' · v' + APP_VERSION;
 renderMockChapterOptions();
 load();
 
+/* ===== Planner look: Today page (hero, day dial, tiles, My day, Needs attention) =====
+   Only reads data the tracker already keeps; it saves nothing of its own. */
+let claudeToday = null;   // today's entry from targets.json, set by renderClaudeTargets()
+const PL_DAY = {start:5, end:23};
+const SUBJECT_TONE = [[/account/i,'blue'],[/law/i,'violet'],[/tax|gst/i,'coral'],[/cost/i,'sun'],[/audit/i,'green'],[/financial|strategic/i,'sky'],[/well/i,'pink']];
+function subjectTone(s){ const m = SUBJECT_TONE.find(([re])=>re.test(s||'')); return m ? m[1] : 'ink'; }
+function plural(n, word){ return n+' '+word+(n===1?'':'s'); }
+function fmtMin(m){ const h=Math.floor(m/60); return ((h%12)||12)+':'+String(m%60).padStart(2,'0')+(h<12?' AM':' PM'); }
+
+// Today's time slots: blocks from the Schedule page, plus targets that carry "start" and "end" ("HH:MM").
+function plannerSlots(){
+  const ok = t => /^\d{1,2}:\d{2}$/.test(t||'');
+  const targets = ((claudeToday && claudeToday.targets) || []).filter(t=>ok(t.start) && ok(t.end))
+    .map(t=>({s:toMin(t.start), e:toMin(t.end), title:t.text, done:!!t.done, tone:subjectTone(t.subject)}));
+  const own = blocks.filter(b=>b.date===todayISO()).map(b=>({s:toMin(b.start), e:toMin(b.end), title:b.title, color:b.color, tone:'blue'}));
+  return targets.concat(own).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s);
+}
+
+// Dial arcs run clockwise over 24 hours with midnight at the bottom.
+function dialPoint(min, r){ const a = (min/1440)*2*Math.PI + Math.PI/2; return [(60+r*Math.cos(a)).toFixed(2), (60+r*Math.sin(a)).toFixed(2)]; }
+function dialArc(s, e, r){ const [x1,y1]=dialPoint(s,r), [x2,y2]=dialPoint(e,r); return `M${x1} ${y1}A${r} ${r} 0 ${e-s>720?1:0} 1 ${x2} ${y2}`; }
+
+function plannerScene(mins, phase){
+  // Sun crosses from 5 AM to 7 PM, the moon through the night.
+  const night = phase==='night';
+  const f = night ? ((mins-1140+1440)%1440)/600 : (mins-300)/840;
+  const x = 600+f*240, y = 118-Math.sin(Math.PI*f)*62;
+  const stars = [[70,150],[190,30],[330,64],[470,28],[560,110],[655,40],[760,78],[840,24],[935,60],[1020,120],[1110,34],[1165,90]]
+    .map(([a,b],i)=>`<circle class="pl-star" cx="${a}" cy="${b}" r="${i%3?1.6:2.4}" fill="#fff"/>`).join('');
+  const cloud = 'M0 24a16 16 0 0 1 18-15 24 24 0 0 1 45-3 19 19 0 0 1 33 12 13 13 0 0 1 2 26H14A13 13 0 0 1 0 24Z';
+  // Start each cloud where the clock says it is, so a redraw doesn't make it jump.
+  const drift = secs => `style="animation-delay:-${(Date.now()/1000%secs).toFixed(1)}s"`;
+  return `<svg class="pl-scene" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><linearGradient id="plSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--h-s1)"/><stop offset=".8" style="stop-color:var(--h-s2)"/></linearGradient></defs>
+    <rect width="1200" height="300" fill="url(#plSky)"/>
+    <g>${stars}</g>
+    <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="46" style="fill:var(--h-orb)" opacity=".22"/>
+    <circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="27" style="fill:var(--h-orb)"/>
+    <g style="fill:var(--h-cloud)" opacity=".8"><g class="pl-cloud" ${drift(90)}><path transform="translate(0 40)" d="${cloud}"/></g><g class="pl-cloud b" ${drift(130)}><path transform="translate(0 92) scale(.7)" d="${cloud}"/></g></g>
+    <path class="paper" style="fill:var(--h-m1)" d="M0 222 120 168 210 206 330 140 450 210 560 176 690 224 800 168 930 214 1060 158 1200 212V300H0Z"/>
+    <path class="paper" style="fill:var(--h-m2)" d="M340 262 470 196 520 214 632 116 700 176 736 160 880 262Z"/>
+    <path fill="#fff" opacity=".85" d="M632 116 596 148 612 146 626 158 642 146 654 156 666 146Z"/>
+    <path d="M632 118V82" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path class="pl-flag" fill="#E5486A" d="M633 82l26 8-26 9Z"/>
+    <path class="paper" style="fill:var(--h-g1)" d="M0 246C140 206 260 214 400 242S700 262 860 232 1100 216 1200 238V300H0Z"/>
+    <path class="paper" style="fill:var(--h-g2)" d="M0 272C180 238 330 252 520 266S880 248 1200 262V300H0Z"/>
+    <g style="fill:var(--h-g3)"><path d="M250 262l15-44 15 44ZM284 264l11-33 11 33ZM906 258l15-46 15 46ZM940 260l11-32 11 32ZM1046 260l13-38 13 38Z"/></g>
+    <g transform="translate(436 226)"><path fill="#fff" d="M0 14 22 0 44 14V38H0Z"/><path fill="#E5486A" d="M-6 16 22-4 50 16 45 20 22 4-1 20Z"/><path fill="${night||phase==='dusk'?'#FFC53D':'#BBDDFF'}" d="M8 20h11v11H8Z"/><path fill="#3451E8" d="M27 20h10v18H27Z"/></g>
+    <path class="paper" style="fill:var(--h-g3)" d="M0 290C220 268 420 276 640 286S1010 278 1200 284V300H0Z"/></svg>`;
+}
+
+function renderPlannerHero(slots, now, mins){
+  const phase = mins<300 || mins>=1140 ? 'night' : mins<480 ? 'dawn' : mins<990 ? 'day' : 'dusk';
+  const hello = mins<300 ? 'Still up' : mins<720 ? 'Good morning' : mins<1020 ? 'Good afternoon' : 'Good evening';
+  const hero = document.getElementById('plHero');
+  const targets = (claudeToday && claudeToday.targets) || [];
+  const done = targets.filter(t=>t.done).length;
+  const days = examDate ? daysBetween(todayISO(), examDate) : null;
+  const line = targets.length ? (done===targets.length ? 'Every target for today is done.' : `${done} of ${targets.length} targets done today.`) : 'No targets set for today yet.';
+  const exam = days>0 ? ` ${plural(days,'day')} to your first paper.` : days===0 ? ' Your first paper is today.' : '';
+  const [hx,hy] = dialPoint(mins,48);
+  hero.dataset.phase = phase;
+  hero.innerHTML = plannerScene(mins, phase)+`
+    <div><div class="pl-eyebrow">${now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</div>
+      <h1>${hello}, ${escapeHtml((profileName||'').split(' ')[0])}</h1><p>${line}${exam}</p></div>
+    <div class="pl-dial"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="none" stroke="var(--h-track)" stroke-width="7"/>
+      ${slots.map(x=>`<path d="${dialArc(x.s,x.e,48)}" fill="none" stroke="${phase==='night'?'#8FA1FF':'#3451E8'}" stroke-width="7" opacity="${x.done?.45:1}"/>`).join('')}
+      <circle cx="${hx}" cy="${hy}" r="6.5" fill="#E5486A" stroke="#fff" stroke-width="2.5"/></svg>
+      <div class="pl-dial-t"><b>${fmtMin(mins).slice(0,-3)}</b><small>${mins<720?'AM':'PM'}</small></div></div>`;
+}
+
+function renderPlannerTiles(due){
+  const flat = Object.values(SYLLABUS).flat();
+  let ticks=0, all=0, started=0, topics=0;
+  flat.forEach(sb=>allTopicsFor(sb).forEach(tp=>{
+    const ts = ensureTopicState(sb.id,tp.id), n = STAGES.filter(s=>ts[s].done).length;
+    topics++; all += STAGES.length; ticks += n; if(n) started++;
+  }));
+  const targets = (claudeToday && claudeToday.targets) || [], done = targets.filter(t=>t.done).length;
+  const next = getRevisionEvents().filter(e=>e.date>todayISO()).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const pct = all ? Math.round(ticks/all*100) : 0, streak = computeStreak();
+  const tile = (tone,icon,name,big,sub,go,bar) => `<button class="pl-tile" data-tone="${tone}" data-pl-go="${go}"><span class="pl-tile-h">${iconSvg(icon)}${name}</span><b>${big}</b>${bar===undefined?'':`<span class="pl-tile-bar"><i style="width:${bar}%"></i></span>`}<span class="pl-tile-s">${sub}</span></button>`;
+  document.getElementById('plTiles').innerHTML =
+    tile('blue','target','Targets',`${done}<small> / ${targets.length}</small>`, targets.length ? (targets.length-done ? `${targets.length-done} left today` : 'All done today') : 'None set today','#claudeTargetsCard', targets.length ? done/targets.length*100 : 0)
+   +tile('green','book','Syllabus',`${pct}<small>%</small>`,`${started} of ${topics} chapters started`,'tracker',pct)
+   +tile('violet','trending','Revisions due',due, next ? `Next on ${fmtDate(next.date)}` : 'None coming up','revisiontracker')
+   +tile('coral','clock','Focus',sessionsCompleted,'sessions finished so far','.c-timer')
+   +tile('sun','flame','Streak',`${streak}<small> ${streak===1?'day':'days'}</small>`,`Best: ${plural(bestStreak(),'day')}`,'.heat-card');
+}
+
+function renderPlannerDay(slots, mins){
+  const hours = [];
+  for(let h=PL_DAY.start; h<PL_DAY.end; h++){
+    const busy = slots.reduce((a,x)=>a+Math.max(0, Math.min(x.e,h*60+60)-Math.max(x.s,h*60)), 0);
+    hours.push(`<i class="${Math.floor(mins/60)===h?'now':''}" style="--f:${Math.min(100,Math.round(busy/60*100))}%"></i>`);
+  }
+  const total = slots.reduce((a,x)=>a+x.e-x.s, 0);
+  const rows = slots.map(x=>`<div class="pl-slot ${x.e<=mins?'past':''} ${x.done?'done':''}" data-tone="${x.tone}"><time>${fmtMin(x.s)}<br>${fmtMin(x.e)}</time><i${x.color?` style="--c:${escapeHtml(x.color)}"`:''}></i><span>${escapeHtml(x.title)}</span>${x.s<=mins&&mins<x.e?'<em class="pl-now">Now</em>':''}</div>`).join('');
+  document.getElementById('plDay').innerHTML = `<div class="ct-head"><h3><span data-icon="clock">${iconSvg('clock')}</span>My day</h3>${total?`<span class="ct-count">${+(total/60).toFixed(1)} h planned</span>`:''}</div>
+    ${slots.length ? `<div class="pl-hours" aria-hidden="true">${hours.join('')}</div><div class="pl-hours-l"><span>5 AM</span><span>11 AM</span><span>5 PM</span><span>11 PM</span></div>${rows}`
+      : '<div class="dash-empty">No time slots for today yet. Add one and it shows here and on the dial above.</div>'}
+    <button class="pl-link" data-pl-go="schedule">Plan my day</button>`;
+}
+
+function renderPlannerNeeds(revs){
+  const today = todayISO(), soon = addDays(today,7), late = d => d<today ? `${plural(daysBetween(d,today),'day')} late` : 'Due today';
+  const needs = todos.filter(t=>!t.done && t.dueDate && t.dueDate<=today).map(t=>({date:t.dueDate, tone:'coral', icon:'check', title:t.text, sub:late(t.dueDate), go:'todo'}))
+    .concat(revs.map(r=>({date:r.date, tone:'violet', icon:'trending', title:r.title, sub:late(r.date), go:'revisiontracker'})))
+    .sort((a,b)=>a.date.localeCompare(b.date))
+    .concat(events.filter(e=>e.date>=today && e.date<=soon).sort((a,b)=>a.date.localeCompare(b.date)).map(e=>({tone:'sun', icon:'calendar', title:e.title, sub:e.date===today?'Today':fmtDate(e.date), go:'calendar'})));
+  const more = needs.length-5;
+  document.getElementById('plNeeds').innerHTML = `<div class="ct-head"><h3><span data-icon="bell">${iconSvg('bell')}</span>Needs attention</h3>${needs.length?`<span class="ct-count">${needs.length}</span>`:''}</div>`
+    +(needs.length ? needs.slice(0,5).map(n=>`<button class="pl-need" data-tone="${n.tone}" data-pl-go="${n.go}"><i>${iconSvg(n.icon)}</i><span>${escapeHtml(n.title)}<small>${n.sub}</small></span></button>`).join('')+(more>0?`<div class="dash-empty">and ${more} more</div>`:'')
+      : '<div class="dash-empty">All clear. Late tasks, revisions that are due and events in the next 7 days show up here.</div>');
+}
+
+function renderPlanner(){
+  if(visualStyle!=='planner') return;
+  const now = new Date(), mins = now.getHours()*60+now.getMinutes();
+  const slots = plannerSlots();
+  const revs = getRevisionEvents().filter(e=>e.date<=todayISO());
+  renderPlannerHero(slots, now, mins);
+  renderPlannerTiles(revs.length);
+  renderPlannerDay(slots, mins);
+  renderPlannerNeeds(revs);
+}
+document.addEventListener('click', e=>{
+  const el = e.target.closest('[data-pl-go]'); if(!el) return;
+  const go = el.dataset.plGo, tab = /^\w+$/.test(go) && document.querySelector(`.main-tab[data-section="${go}"]`);
+  if(tab){ tab.click(); window.scrollTo(0,0); }
+  else document.querySelector('#section-dashboard '+go).scrollIntoView({behavior:'smooth', block:'center'});
+});
+// Move the sun, dial and "Now" marker along while the page stays open.
+setInterval(()=>{ if(!document.hidden && document.getElementById('section-dashboard').classList.contains('active')) renderPlanner(); }, 60000);
+// Coming back to the page picks up targets that were ticked in the meantime.
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderClaudeTargets(); });
+
 // Today's targets: set and ticked by Claude in targets.json (same repo).
+// A target may also carry "start" and "end" ("HH:MM", India time) to show in My day and on the dial.
 // Read-only here; tell Claude in the project chat what you finished.
 async function renderClaudeTargets(){
   const card = document.getElementById('claudeTargetsCard');
@@ -5891,6 +6256,8 @@ async function renderClaudeTargets(){
   }
   const days = (data && data.days) || {};
   const day = days[todayIST];
+  claudeToday = day || null;
+  renderPlanner();
   const later = Object.keys(days).filter(d=>d>todayIST).sort();
   const nextKey = later[0];
   const fmt = iso => new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
@@ -5903,7 +6270,7 @@ async function renderClaudeTargets(){
       ${day.note ? `<div class="ct-note">${esc(day.note)}</div>` : ''}
       <div class="ct-bar"><div style="width:${pct}%"></div></div>
       ${day.targets.map(t=>`
-        <div class="ct-row ${t.done?'done':''}">
+        <div class="ct-row ${t.done?'done':''}" data-tone="${subjectTone(t.subject)}">
           <div class="ct-box"></div>
           <div style="flex:1;"><div class="ct-text">${esc(t.text)}</div>${t.subject?`<div class="ct-subj">${esc(t.subject)}</div>`:''}</div>
         </div>`).join('')}`;
