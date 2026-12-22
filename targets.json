@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-22T09:55:00+05:30",
+  "updated": "2026-12-22T21:15:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -108,18 +108,18 @@
       ]
     },
     "2026-12-22": {
-      "note": "Exam dates are out: Group I on 4, 6, 8 May and Group II on 10, 12, 14 May 2027 (133 days to go). Today's slots are on your Google Calendar.",
+      "note": "Busy day with family visiting. Lecture done, the rest moves to tomorrow. Exams: Group I 4, 6, 8 May; Group II 10, 12, 14 May 2027.",
       "targets": [
         {
           "subject": "Wellbeing",
           "text": "Sudarshan Kriya",
-          "done": false,
+          "done": true,
           "start": "19:00",
           "end": "19:30"
         },
         {
           "subject": "Auditing and Ethics",
-          "text": "Lec 1 + read ICAI module Ch 1 (Nature, Objective & Scope of Audit) + short notes + MCQs",
+          "text": "Lec 1 + read ICAI module Ch 1 (Nature, Objective & Scope of Audit) + short notes + MCQs (started, finish tomorrow)",
           "done": false,
           "start": "12:30",
           "end": "14:00"
@@ -127,7 +127,7 @@
         {
           "subject": "Income Tax",
           "text": "Basics lecture",
-          "done": false,
+          "done": true,
           "start": "10:10",
           "end": "12:15"
         },
@@ -154,7 +154,7 @@
         },
         {
           "subject": "Other",
-          "text": "Economic Times + Wealth",
+          "text": "Economic Times + Wealth (ET read, Wealth left)",
           "done": false,
           "start": "19:45",
           "end": "20:15"
@@ -165,6 +165,82 @@
           "done": false,
           "start": "20:30",
           "end": "22:00"
+        }
+      ]
+    },
+    "2026-12-23": {
+      "note": "Catch-up day: finish what was started, no new lectures. FM Introduction notes and the Audit module reading move to 24 Dec.",
+      "targets": [
+        {
+          "subject": "Income Tax",
+          "text": "Basics: finish lecture homework",
+          "done": false,
+          "start": "09:30",
+          "end": "11:00"
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "text": "Finish Lec 1 + one page of short notes",
+          "done": false,
+          "start": "11:15",
+          "end": "12:30"
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Leverage: revision",
+          "done": false,
+          "start": "13:30",
+          "end": "14:45"
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "text": "Incorporation of Company",
+          "done": false,
+          "start": "15:00",
+          "end": "16:30"
+        },
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": false,
+          "start": "17:30",
+          "end": "18:15"
+        },
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya",
+          "done": false,
+          "start": "19:00",
+          "end": "19:30"
+        },
+        {
+          "subject": "Other",
+          "text": "Wealth (and today's Economic Times)",
+          "done": false,
+          "start": "19:45",
+          "end": "20:15"
+        },
+        {
+          "subject": "College",
+          "text": "College assignment",
+          "done": false,
+          "start": "20:30",
+          "end": "22:00"
+        }
+      ]
+    },
+    "2026-12-24": {
+      "note": "Leftovers from 23 Dec. More gets added when you send tomorrow's list.",
+      "targets": [
+        {
+          "subject": "Financial Management",
+          "text": "Introduction: make notes",
+          "done": false
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "text": "Read ICAI module Ch 1 (Nature, Objective & Scope of Audit) + MCQs",
+          "done": false
         }
       ]
     }
