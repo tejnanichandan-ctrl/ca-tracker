@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-22T21:15:00+05:30",
+  "updated": "2026-12-22T21:10:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -169,49 +169,56 @@
       ]
     },
     "2026-12-23": {
-      "note": "Catch-up day: finish what was started, no new lectures. FM Introduction notes and the Audit module reading move to 24 Dec.",
+      "note": "Your order for the day. Wealth and the college assignment are light evening items if there's time. Law: Incorporation moved to 24 Dec.",
       "targets": [
         {
-          "subject": "Income Tax",
-          "text": "Basics: finish lecture homework",
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya",
           "done": false,
-          "start": "09:30",
-          "end": "11:00"
-        },
-        {
-          "subject": "Auditing and Ethics",
-          "text": "Finish Lec 1 + one page of short notes",
-          "done": false,
-          "start": "11:15",
-          "end": "12:30"
-        },
-        {
-          "subject": "Financial Management",
-          "text": "Leverage: revision",
-          "done": false,
-          "start": "13:30",
-          "end": "14:45"
-        },
-        {
-          "subject": "Corporate and Other Laws",
-          "text": "Incorporation of Company",
-          "done": false,
-          "start": "15:00",
-          "end": "16:30"
+          "start": "07:00",
+          "end": "07:30"
         },
         {
           "subject": "Wellbeing",
           "text": "Yoga",
           "done": false,
-          "start": "17:30",
-          "end": "18:15"
+          "start": "07:30",
+          "end": "08:15"
         },
         {
-          "subject": "Wellbeing",
-          "text": "Sudarshan Kriya",
+          "subject": "Auditing and Ethics",
+          "text": "Finish Lec 1 + one page of short notes",
           "done": false,
-          "start": "19:00",
-          "end": "19:30"
+          "start": "09:00",
+          "end": "10:30"
+        },
+        {
+          "subject": "Income Tax",
+          "text": "Revise Basics + finish homework",
+          "done": false,
+          "start": "10:45",
+          "end": "12:15"
+        },
+        {
+          "subject": "Income Tax",
+          "text": "Next DT lecture",
+          "done": false,
+          "start": "13:00",
+          "end": "14:30"
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Leverage: revision",
+          "done": false,
+          "start": "14:45",
+          "end": "15:45"
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Short notes: Introduction",
+          "done": false,
+          "start": "16:00",
+          "end": "16:45"
         },
         {
           "subject": "Other",
@@ -222,7 +229,7 @@
         },
         {
           "subject": "College",
-          "text": "College assignment",
+          "text": "College assignment (if time)",
           "done": false,
           "start": "20:30",
           "end": "22:00"
@@ -230,12 +237,14 @@
       ]
     },
     "2026-12-24": {
-      "note": "Leftovers from 23 Dec. More gets added when you send tomorrow's list.",
+      "note": "Leftovers from 22-23 Dec. More gets added when you send your list.",
       "targets": [
         {
-          "subject": "Financial Management",
-          "text": "Introduction: make notes",
-          "done": false
+          "subject": "Corporate and Other Laws",
+          "text": "Incorporation of Company",
+          "done": false,
+          "start": "09:30",
+          "end": "11:00"
         },
         {
           "subject": "Auditing and Ethics",
