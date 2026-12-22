@@ -113,42 +113,58 @@
         {
           "subject": "Wellbeing",
           "text": "Sudarshan Kriya",
-          "done": false
+          "done": false,
+          "start": "19:00",
+          "end": "19:30"
         },
         {
           "subject": "Auditing and Ethics",
           "text": "Lec 1 + read ICAI module Ch 1 (Nature, Objective & Scope of Audit) + short notes + MCQs",
-          "done": false
+          "done": false,
+          "start": "12:30",
+          "end": "14:00"
         },
         {
           "subject": "Income Tax",
           "text": "Basics lecture",
-          "done": false
+          "done": false,
+          "start": "10:10",
+          "end": "12:15"
         },
         {
           "subject": "Corporate and Other Laws",
           "text": "Incorporation of Company",
-          "done": false
+          "done": false,
+          "start": "15:00",
+          "end": "16:30"
         },
         {
           "subject": "Financial Management",
           "text": "Leverage: revision",
-          "done": false
+          "done": false,
+          "start": "16:45",
+          "end": "17:45"
         },
         {
           "subject": "Financial Management",
           "text": "Introduction: make notes",
-          "done": false
+          "done": false,
+          "start": "18:00",
+          "end": "18:45"
         },
         {
           "subject": "Other",
           "text": "Economic Times + Wealth",
-          "done": false
+          "done": false,
+          "start": "19:45",
+          "end": "20:15"
         },
         {
           "subject": "College",
           "text": "College assignment",
-          "done": false
+          "done": false,
+          "start": "20:30",
+          "end": "22:00"
         }
       ]
     }
