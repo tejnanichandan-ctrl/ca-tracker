@@ -303,6 +303,18 @@
           "end": "22:00"
         }
       ]
+    },
+    "2026-12-25": {
+      "note": "Starting Advanced Accounting. Add the rest when you send your list for the day.",
+      "targets": [
+        {
+          "subject": "Advanced Accounting",
+          "text": "Intro to Accounting Standards & Framework (Lec 1)",
+          "done": false,
+          "start": "09:00",
+          "end": "10:30"
+        }
+      ]
     }
   }
 }
