@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-23T23:35:00+05:30",
+  "updated": "2026-12-24T22:10:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -237,7 +237,75 @@
       ]
     },
     "2026-12-24": {
-      "note": "FM goes first this time, since it has slipped two days running. Exams: Group I from 4 May 2027.",
+      "note": "All done! Every target ticked.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya",
+          "done": true,
+          "start": "07:00",
+          "end": "07:30"
+        },
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": true,
+          "start": "07:30",
+          "end": "08:15"
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Leverage: revision",
+          "done": true,
+          "start": "09:00",
+          "end": "10:15"
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Short notes: Introduction",
+          "done": true,
+          "start": "10:30",
+          "end": "11:15"
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "text": "Incorporation of Company",
+          "done": true,
+          "start": "11:30",
+          "end": "13:00"
+        },
+        {
+          "subject": "Income Tax",
+          "text": "Next DT lecture",
+          "done": true,
+          "start": "14:00",
+          "end": "15:30"
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "text": "Read ICAI module Ch 1 + MCQs",
+          "done": true,
+          "start": "15:45",
+          "end": "16:45"
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times + rest of Wealth (75%)",
+          "done": true,
+          "start": "19:30",
+          "end": "20:15"
+        },
+        {
+          "subject": "College",
+          "text": "College assignment",
+          "done": true,
+          "start": "20:30",
+          "end": "22:00"
+        }
+      ]
+    },
+    "2026-12-25": {
+      "note": "Starting Advanced Accounting today. Exams: Group I from 4 May 2027.",
       "targets": [
         {
           "subject": "Wellbeing",
@@ -254,65 +322,46 @@
           "end": "08:15"
         },
         {
-          "subject": "Financial Management",
-          "text": "Leverage: revision",
+          "subject": "Advanced Accounting",
+          "text": "Intro to Accounting Standards & Framework (Lec 1)",
           "done": false,
           "start": "09:00",
-          "end": "10:15"
-        },
-        {
-          "subject": "Financial Management",
-          "text": "Short notes: Introduction",
-          "done": false,
-          "start": "10:30",
-          "end": "11:15"
-        },
-        {
-          "subject": "Corporate and Other Laws",
-          "text": "Incorporation of Company",
-          "done": false,
-          "start": "11:30",
-          "end": "13:00"
+          "end": "10:45"
         },
         {
           "subject": "Income Tax",
-          "text": "Next DT lecture",
+          "text": "Revise + homework from 24 Dec lecture",
+          "done": false,
+          "start": "11:00",
+          "end": "12:30"
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Leverage: practice questions",
           "done": false,
           "start": "14:00",
           "end": "15:30"
         },
         {
-          "subject": "Auditing and Ethics",
-          "text": "Read ICAI module Ch 1 + MCQs",
+          "subject": "Corporate and Other Laws",
+          "text": "Incorporation: revision + MCQs",
           "done": false,
           "start": "15:45",
-          "end": "16:45"
+          "end": "17:00"
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "text": "Lec 2",
+          "done": false,
+          "start": "17:30",
+          "end": "19:00"
         },
         {
           "subject": "Other",
-          "text": "Economic Times + rest of Wealth (75%)",
+          "text": "Economic Times",
           "done": false,
           "start": "19:30",
           "end": "20:15"
-        },
-        {
-          "subject": "College",
-          "text": "College assignment",
-          "done": false,
-          "start": "20:30",
-          "end": "22:00"
-        }
-      ]
-    },
-    "2026-12-25": {
-      "note": "Starting Advanced Accounting. Add the rest when you send your list for the day.",
-      "targets": [
-        {
-          "subject": "Advanced Accounting",
-          "text": "Intro to Accounting Standards & Framework (Lec 1)",
-          "done": false,
-          "start": "09:00",
-          "end": "10:30"
         }
       ]
     }
