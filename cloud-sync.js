@@ -3,8 +3,15 @@
    Signed in, each device merges its copy with one private Firestore document, trackers/<user id>.
    Merging is per item: the copy both sides last agreed on ("base") shows what each device added, changed or deleted.
    FIREBASE_CONFIG only names the project and is public by design; the Firestore rules keep the data private.
-   While it is null, this file does nothing. */
-const FIREBASE_CONFIG = null;
+   Set to null, this file does nothing. */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyCwYi4bRhoBrMZMVGqXCh8VN9MJejpMyKg',
+  authDomain: 'ca-tracker-3896b.firebaseapp.com',
+  projectId: 'ca-tracker-3896b',
+  storageBucket: 'ca-tracker-3896b.firebasestorage.app',
+  messagingSenderId: '68823029266',
+  appId: '1:68823029266:web:2d50455be427f3eb276acb'
+};
 const FIREBASE_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/';
 const CLOUD_BASE_KEY = 'ca-inter-cloud-base';
 // Looks belong to a device: the phone can stay dark while the laptop is light.
