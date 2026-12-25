@@ -1108,6 +1108,9 @@
   .tab.main-tab:nth-of-type(9){background:var(--accent-soft);}
   .tab.main-tab.active:nth-of-type(n){background:var(--ink);color:var(--surface);}
   .lib-card{margin-bottom:16px;}
+  .cloud-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 16px;padding:12px 16px;border-radius:14px;background:var(--surface);color:var(--ink);border:1px solid var(--border);font-size:14px;}
+  .cloud-bar[hidden],#cloudNote[hidden]{display:none;}
+  #cloudSignOutBtn{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;}
   .lib-hint{font-size:13px;color:var(--ink-soft);margin:0 0 12px;line-height:1.5;}
   .lib-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;}
   .lib-row input[type=text],.lib-row select,.lib-search,.lib-body{flex:1;min-width:150px;font-family:inherit;font-size:14px;padding:9px 12px;border:2.5px solid var(--border);border-radius:10px;background:var(--surface);color:var(--ink);}
@@ -2971,6 +2974,8 @@ html:not([data-look="planner"]) .pl-only{display:none !important;}
 
   <main class="content">
 
+  <div class="cloud-bar no-print" id="cloudBar" hidden><span>Match your phone and laptop: sign in with the same Google account on both. <b id="cloudMsg" role="status"></b></span><button class="lib-btn" id="cloudSignInBtn">Sign in with Google</button></div>
+
   <div id="section-dashboard" class="main-section active">
     <div class="pl-hero pl-only" id="plHero"></div>
     <div class="pl-tiles pl-only" id="plTiles"></div>
@@ -3340,6 +3345,7 @@ html:not([data-look="planner"]) .pl-only{display:none !important;}
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
       <span class="save-note" id="saveNote">Loading...</span>
+      <span class="save-note" id="cloudNote" hidden><span id="cloudState"></span> · <button id="cloudSignOutBtn">Sign out</button></span>
       <button class="reset-btn" id="exportBtn" style="color:var(--primary);background:var(--primary-soft);">Export data</button>
       <button class="reset-btn" id="importBtn" style="color:var(--accent);background:var(--accent-soft);">Import data</button>
       <input type="file" id="importFileInput" accept="application/json" style="display:none;">
@@ -3555,13 +3561,14 @@ let visualStyle = 'planner';
            Schedule, streak and XP; open tabs share one copy; backup restore brings back everything
    1.5.1 — Daily targets and due revisions appear in To-Do and can be ticked anywhere; revision tasks tick
            their round in CA Tracker and back; mock scores show in CA Tracker and Calendar
+   1.6.0 — Phone and laptop sync through a private Firebase copy (cloud-sync.js)
    ------------------------------------------
    Versioning: MAJOR.MINOR.PATCH
    MAJOR — a visual/structural overhaul (new theme system, layout rebuild)
    MINOR — a new feature (new tab, new tracked data type, new card)
    PATCH — bug fixes, wording, small tweaks, no new capability
 */
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.6.0';
 let activityDates = {};
 let claudeRaw = {};     // targets.json days as published, filled by renderClaudeTargets(); never saved
 let claudeDays = {};    // the same days with your own ticks applied, see applyTargetTicks()
@@ -5643,7 +5650,8 @@ document.getElementById('importFileInput').addEventListener('change', (e)=>{
 });
 
 document.getElementById('resetBtn').addEventListener('click', async ()=>{
-  if(!confirm('This clears your tracker progress, to-do list, calendar events, streak, timer, mock tests and exam date. Continue?')) return;
+  const everywhere = typeof cloudUser!=='undefined' && cloudUser ? ' You are signed in, so this clears them on all your devices.' : '';
+  if(!confirm('This clears your tracker progress, to-do list, calendar events, streak, timer, mock tests and exam date.'+everywhere+' Continue?')) return;
   state = {};
   customTopics = {};
   todos = [];
@@ -5750,6 +5758,7 @@ async function save(){
   });
   const result = await storageSet(STORAGE_KEY, raw);
   if(result.ok) lastSavedRaw = raw;
+  if(typeof queueSync==='function') queueSync();   // cloud-sync.js
   if(result.ok && result.mode==='cloud'){
     note.textContent = 'Saved to your Claude account';
   } else if(result.ok && result.mode==='local'){
@@ -6274,7 +6283,7 @@ paintTodayBadges();
 const versionTagEl = document.getElementById('versionTag');
 if(versionTagEl) versionTagEl.textContent = ' · v' + APP_VERSION;
 renderMockChapterOptions();
-load();
+const loaded = load();
 
 /* ===== Planner look: Today page (hero, day dial, tiles, My day, Needs attention) =====
    Only reads data the tracker already keeps; it saves nothing of its own. */
@@ -6483,5 +6492,6 @@ function renderTargetsCard(){
 }
 renderClaudeTargets();
 </script>
+<script src="cloud-sync.js"></script>
 </body>
 </html>
