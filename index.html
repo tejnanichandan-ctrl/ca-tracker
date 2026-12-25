@@ -176,6 +176,8 @@
   .ct-row.done .ct-text{text-decoration:line-through;color:var(--ink-soft);}
   .ct-text{font-weight:600;font-size:.88rem;}
   .ct-subj{font-size:.72rem;color:var(--ink-soft);}
+  button.ct-box{padding:0;cursor:pointer;}button.ct-box:disabled{cursor:default;}
+  .ct-copy{font:inherit;font-weight:700;color:var(--primary);background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;}
   .ct-foot{font-size:.76rem;color:var(--ink-soft);margin-top:8px;}
   .ct-next{margin-top:10px;font-size:.8rem;color:var(--ink-soft);}
   .ct-next b{color:var(--ink);}
@@ -3039,7 +3041,7 @@ html:not([data-look="planner"]) .pl-only{display:none !important;}
         <h3><span data-icon="check"></span>On Your Plate</h3>
         <div id="dashTodos"></div>
         <div class="quick-add">
-          <input type="text" id="quickTodoText" placeholder="Quick add a task for today...">
+          <input style="min-width:0;" type="text" id="quickTodoText" placeholder="Quick add a task for today...">
           <button id="quickTodoBtn">Add</button>
         </div>
       </div>
@@ -3551,15 +3553,19 @@ let visualStyle = 'planner';
    1.4.0 — Planner look (default): hero with day dial, tiles, My day, Needs attention; phone layout
    1.5.0 — Pages stay in step: daily targets, to-dos, blocks and exam date shared across Calendar,
            Schedule, streak and XP; open tabs share one copy; backup restore brings back everything
+   1.5.1 — Daily targets and due revisions appear in To-Do and can be ticked anywhere; revision tasks tick
+           their round in CA Tracker and back; mock scores show in CA Tracker and Calendar
    ------------------------------------------
    Versioning: MAJOR.MINOR.PATCH
    MAJOR — a visual/structural overhaul (new theme system, layout rebuild)
    MINOR — a new feature (new tab, new tracked data type, new card)
    PATCH — bug fixes, wording, small tweaks, no new capability
 */
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 let activityDates = {};
-let claudeDays = {};   // targets.json days, filled by renderClaudeTargets(); never saved with the tracker data
+let claudeRaw = {};     // targets.json days as published, filled by renderClaudeTargets(); never saved
+let claudeDays = {};    // the same days with your own ticks applied, see applyTargetTicks()
+let targetTicks = {};   // targets ticked on this site: {"2026-12-25|target text": true}
 let sessionsCompleted = 0;
 let timerSeconds = 25*60;
 let timerMode = 'work';
@@ -3597,6 +3603,58 @@ function isoDate(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d)
 function logActivity(){ const d = todayISO(); activityDates[d] = (activityDates[d]||0)+1; }
 // Targets ticked in targets.json, by day. They count as activity next to what is ticked on this site.
 function targetsFor(d){ return (claudeDays[d] && claudeDays[d].targets) || []; }
+function targetKey(d, t){ return d+'|'+t.text; }
+// A target counts as done when Claude ticked it in targets.json or you ticked it here.
+function applyTargetTicks(){
+  claudeDays = {};
+  Object.keys(claudeRaw).forEach(d=>{
+    claudeDays[d] = {...claudeRaw[d], targets:(claudeRaw[d].targets||[]).map(t=>({...t, key:targetKey(d,t), mine:!t.done, done:!!t.done || !!targetTicks[targetKey(d,t)]}))};
+  });
+}
+function toggleTarget(key){
+  if(targetTicks[key]) delete targetTicks[key]; else targetTicks[key] = true;
+  applyTargetTicks();
+  if(!isTyping()){ renderGroup('group1'); renderGroup('group2'); }
+  save();
+}
+function targetCategory(subject){ return /college/i.test(subject||'') ? 'college' : subjectTone(subject)==='ink' || /well/i.test(subject||'') ? 'other' : 'ca'; }
+function findTopic(name){
+  for(const [groupKey, subjects] of Object.entries(SYLLABUS)) for(const sb of subjects){
+    const t = allTopicsFor(sb).find(x=>x.name===name);
+    if(t) return {subjectId:sb.id, topicId:t.id, subjectName:sb.name, groupKey};
+  }
+  return null;
+}
+// Everything the To-Do page shows besides your own tasks: daily targets from today on, and revisions that are due.
+// These are links, not copies: ticking one ticks the target or the revision round itself.
+function linkedTasks(){
+  const today = todayISO(), out = [];
+  Object.keys(claudeDays).filter(d=>d>=today).forEach(d=>targetsFor(d).forEach(t=>out.push({
+    id:'target:'+t.key, targetKey:t.key, locked:!t.mine, text:t.text, category:targetCategory(t.subject), dueDate:d, done:t.done, start:t.start||'',
+    label:'Daily target', note:[t.subject, t.start && t.end ? fmtMin(toMin(t.start))+' – '+fmtMin(toMin(t.end)) : ''].filter(Boolean).join(' · '),
+    linkedTopic:t.chapter ? findTopic(t.chapter) : null})));
+  getAllTopicsFlat().forEach(x=>{
+    const nd = computeNextDue(ensureTopicState(x.subjectId, x.topicId));
+    if(!nd.date || nd.date>today) return;
+    if(todos.some(t=>!t.done && t.linkedTopic && t.linkedTopic.subjectId===x.subjectId && t.linkedTopic.topicId===x.topicId)) return;
+    out.push({id:'rev:'+x.subjectId+'|'+x.topicId, revKey:item_key(x.subjectId, x.topicId, nd.label.toLowerCase()), text:'Revise: '+x.topicName, category:'ca', dueDate:nd.date, done:false,
+      label:'Revision '+nd.label, note:nd.date<today ? plural(daysBetween(nd.date,today),'day')+' late' : '', linkedTopic:{...findTopic(x.topicName), subjectId:x.subjectId, topicId:x.topicId}});
+  });
+  return out;
+}
+// A "Revise: ..." task and its revision round in CA Tracker are one thing: finishing either finishes both.
+const STAGE_OF_TASK = {R0:'r1', R1:'r1', R2:'r2', R3:'r3'};
+function taskStage(t){
+  const stage = t.linkedTopic && STAGE_OF_TASK[t.revStage];
+  return stage ? ensureTopicState(t.linkedTopic.subjectId, t.linkedTopic.topicId)[stage] : null;
+}
+function finishTasksFor(subjectId, topicId, stage){
+  todos.forEach(t=>{ if(!t.done && t.linkedTopic && t.linkedTopic.subjectId===subjectId && t.linkedTopic.topicId===topicId && STAGE_OF_TASK[t.revStage]===stage) t.done = true; });
+}
+function lastMockPct(subjectId, topicId){
+  const m = mockTests.filter(m=>(m.chapters||[]).some(c=>c.subjectId===subjectId && c.topicId===topicId)).sort((a,b)=>b.date.localeCompare(a.date))[0];
+  return m ? Math.round(m.score/m.maxMarks*100) : null;
+}
 function activityOn(d){ return (activityDates[d]||0) + targetsFor(d).filter(t=>t.done).length; }
 // A target can name its syllabus chapter in "chapter" (exact chapter name). Returns the latest day it was ticked.
 function chapterStudiedOn(name){
@@ -3752,10 +3810,11 @@ function renderGroup(groupKey){
     topics.forEach(t=>{
       const ts = ensureTopicState(subject.id, t.id);
       const nd = computeNextDue(ts);
-      const studied = chapterStudiedOn(t.name);
+      const studied = chapterStudiedOn(t.name), mockPct = lastMockPct(subject.id, t.id);
+      const plannedFor = Object.keys(claudeDays).filter(d=>d>=todayISO() && targetsFor(d).some(x=>!x.done && x.chapter===t.name)).sort()[0];
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="topic-cell">${t.name}${t.note ? `<div class="topic-note">${t.note}</div>` : ''}${studied ? `<div class="topic-note topic-studied">Studied ${fmtDate(studied)}</div>` : ''}<div class="topic-actions"><span class="topic-todo-btn" data-subject="${subject.id}" data-topic="${t.id}">+ To-Do</span> · <span class="doubt-toggle ${ts.doubtText ? 'has-notes' : ''}" data-subject="${subject.id}" data-topic="${t.id}">Doubts${ts.doubtText ? ' •' : ''}</span>${t.custom ? ` · <span class="rm" data-rm="${subject.id}|${t.id}">remove</span>`:''}</div><textarea class="doubt-textarea" data-subject="${subject.id}" data-topic="${t.id}" placeholder="Jot down doubts or notes for this topic...">${escapeHtml(ts.doubtText||'')}</textarea></td>
+        <td class="topic-cell">${t.name}${t.note ? `<div class="topic-note">${t.note}</div>` : ''}${studied ? `<div class="topic-note topic-studied">Studied ${fmtDate(studied)}</div>` : ''}${plannedFor ? `<div class="topic-note">${plannedFor===todayISO() ? "In today's targets" : 'Planned for '+fmtDate(plannedFor)}</div>` : ''}${mockPct!==null ? `<div class="topic-note">Last mock ${mockPct}%</div>` : ''}<div class="topic-actions"><span class="topic-todo-btn" data-subject="${subject.id}" data-topic="${t.id}">+ To-Do</span> · <span class="doubt-toggle ${ts.doubtText ? 'has-notes' : ''}" data-subject="${subject.id}" data-topic="${t.id}">Doubts${ts.doubtText ? ' •' : ''}</span>${t.custom ? ` · <span class="rm" data-rm="${subject.id}|${t.id}">remove</span>`:''}</div><textarea class="doubt-textarea" data-subject="${subject.id}" data-topic="${t.id}" placeholder="Jot down doubts or notes for this topic...">${escapeHtml(ts.doubtText||'')}</textarea></td>
         <td>${renderPriorityCell(t.priority, t.pyq)}</td>
         ${subject.hasLectures ? renderLectureCell(subject.id, t, ts) : ''}
         ${STAGES.map(st=>{
@@ -3966,9 +4025,15 @@ function addTodo(text, category, priority, dueDate){
 }
 function toggleTodo(id){
   const t = todos.find(x=>x.id===id);
-  if(t){
-    t.done = !t.done;
-    if(t.done) logActivity();
+  if(!t) return;
+  t.done = !t.done;
+  if(t.done) logActivity();
+  const stage = taskStage(t);
+  if(stage){
+    if(t.done && !stage.done){ stage.done = true; stage.date = todayISO(); t.tickedStage = true; }
+    else if(!t.done && t.tickedStage){ stage.done = false; stage.date = null; delete t.tickedStage; }
+    renderGroup('group1');
+    renderGroup('group2');
   }
   renderTodos();
   renderDashboardExtras();
@@ -4033,7 +4098,25 @@ function renderTaskStats(items){
   `).join('');
 }
 
+function linkedCardHtml(t, colClass){
+  const tick = t.targetKey ? (t.locked ? 'title="Ticked by Claude"' : `data-target-tick="${escapeAttr(t.targetKey)}"`) : `data-stage-quick="${escapeAttr(t.revKey)}"`;
+  return `
+    <div class="task-card ${colClass} ${t.done?'done':''}">
+      <div class="task-card-top">
+        <div class="task-card-check ${t.done?'checked':''}" ${tick}></div>
+        <div class="task-card-text">${escapeHtml(t.text)}</div>
+      </div>
+      <div class="task-card-meta">
+        <span class="tag rbadge">${t.label}</span>
+        ${t.linkedTopic ? `<span class="tag tag-linked" data-jump-subject="${t.linkedTopic.subjectId}" data-jump-group="${t.linkedTopic.groupKey}">Open chapter</span>` : ''}
+        <span class="task-card-date">${iconSvg('calendar')} ${fmtDate(t.dueDate)}${t.note ? ' · '+escapeHtml(t.note) : ''}</span>
+      </div>
+    </div>`;
+}
+function escapeAttr(s){ return escapeHtml(s).replace(/"/g,'&quot;'); }
+
 function taskCardHtml(t, colClass){
+  if(t.label) return linkedCardHtml(t, colClass);
   if(t.id === editingTodoId){
     return `
       <div class="task-card todo-item-editing">
@@ -4088,7 +4171,7 @@ function taskCardHtml(t, colClass){
 function renderTodos(){
   const board = document.getElementById('taskBoard');
   if(!board) return;
-  let items = todos.slice();
+  let items = linkedTasks().concat(todos);
   if(todoFilter !== 'all') items = items.filter(t=>t.category===todoFilter);
   if(hideCompleted) items = items.filter(t=>!t.done);
 
@@ -4103,7 +4186,7 @@ function renderTodos(){
     else cols.pending.push(t);
   });
   const sortByDate = (a,b)=>{
-    if(a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+    if(a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate) || (a.start||'').localeCompare(b.start||'');
     if(a.dueDate) return -1;
     if(b.dueDate) return 1;
     return 0;
@@ -4166,8 +4249,9 @@ function getEventsForDate(iso){
   const byTime = (a,b)=>(a.start||'').localeCompare(b.start||'');
   const when = x => x.start && x.end ? `${fmtMin(toMin(x.start))} – ${fmtMin(toMin(x.end))} · ` : '';
   const targets = targetsFor(iso).slice().sort(byTime).map((t,i)=>({id:'target-'+iso+'-'+i, date:iso, title:t.text, type:'target', done:!!t.done, virtual:true, from:when(t)+'daily targets'}));
+  const mocks = mockTests.filter(m=>m.date===iso).map(m=>({id:'cal-'+m.id, date:iso, title:`${m.paper}${m.testName ? ' ('+m.testName+')' : ''}: ${m.score}/${m.maxMarks}`, type:'test', virtual:true, from:'Mock Tests'}));
   const own = schedBlocksFor(iso).map(b=>({id:'cal-'+b.id, date:iso, title:b.title, type:'other', virtual:true, from:when(b)+'Schedule'}));
-  return events.concat(getLinkedEvents(), getRevisionEvents()).filter(e=>e.date===iso).concat(targets, own);
+  return events.concat(getLinkedEvents(), getRevisionEvents()).filter(e=>e.date===iso).concat(targets, own, mocks);
 }
 function getUpcomingEvents(limit){
   const today = todayISO();
@@ -4717,17 +4801,18 @@ function renderTestAnalytics(){
   const chapterAgg = {};
   withPct.forEach(m=>{
     (m.chapters||[]).forEach(c=>{
-      if(!chapterAgg[c.name]) chapterAgg[c.name] = [];
+      if(!chapterAgg[c.name]) chapterAgg[c.name] = Object.assign([], {chapter:c});
       chapterAgg[c.name].push(m.pct);
     });
   });
   const chapterRows = Object.entries(chapterAgg).map(([name, pcts])=>({
-    name, avg: Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length)
+    name, chapter:pcts.chapter, avg: Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length)
   })).sort((a,b)=>a.avg-b.avg).slice(0,5);
   weakBody.innerHTML = chapterRows.length ? chapterRows.map(c=>`
     <div class="weak-chapter-row">
       <div class="weak-chapter-head"><span class="weak-chapter-name">${escapeHtml(c.name)}</span><span class="weak-pill">Needs Work</span><span style="font-weight:800;">${c.avg}%</span></div>
       <div class="weak-chapter-track"><div class="weak-chapter-fill" style="width:${c.avg}%"></div></div>
+      ${c.chapter.topicId ? `<div class="topic-actions"><span class="topic-todo-btn" data-subject="${c.chapter.subjectId}" data-topic="${c.chapter.topicId}">+ To-Do</span></div>` : ''}
     </div>
   `).join('') : `<div class="dash-empty">Tag chapters when logging a mock test to see weak areas here.</div>`;
 
@@ -5134,7 +5219,7 @@ function renderMockChart(){
 /* ============ BACKUP & RESTORE ============ */
 function exportData(){
   try{
-    const bundle = {state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, plannerSeen:true};
+    const bundle = {state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, targetTicks, plannerSeen:true};
     const blob = new Blob([JSON.stringify(bundle, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -5171,6 +5256,7 @@ function importDataFromFile(file){
 }
 
 function renderAll(){
+  renderTargetsCard();
   renderGroup('group1');
   renderGroup('group2');
   renderStats();
@@ -5226,7 +5312,7 @@ document.addEventListener('click', (e)=>{
     const {subject, topic, stage} = stageCell.dataset;
     const ts = ensureTopicState(subject, topic);
     const s = ts[stage];
-    if(!s.done){ s.done = true; s.date = todayISO(); logActivity(); }
+    if(!s.done){ s.done = true; s.date = todayISO(); logActivity(); finishTasksFor(subject, topic, stage); }
     else { s.done = false; s.date = null; }
     renderAll();
     save();
@@ -5266,7 +5352,15 @@ document.addEventListener('click', (e)=>{
   }
   const todoCheck = e.target.closest('.todo-check');
   if(todoCheck){ toggleTodo(todoCheck.dataset.id); return; }
-  const taskCardCheck = e.target.closest('.task-card-check');
+  const targetTick = e.target.closest('[data-target-tick]');
+  if(targetTick){ toggleTarget(targetTick.dataset.targetTick); return; }
+  const copyDone = e.target.closest('#ctCopyBtn');
+  if(copyDone){
+    const text = 'Done today: '+targetsFor(todayISO()).filter(t=>t.done && t.mine).map(t=>t.text).join('; ');
+    navigator.clipboard.writeText(text).then(()=>flashButton(copyDone,'Copied ✓'), ()=>flashButton(copyDone,'Could not copy'));
+    return;
+  }
+  const taskCardCheck = e.target.closest('.task-card-check[data-id]');
   if(taskCardCheck){ toggleTodo(taskCardCheck.dataset.id); return; }
   const rescheduleBtn = e.target.closest('[data-reschedule]');
   if(rescheduleBtn){
@@ -5341,6 +5435,7 @@ document.addEventListener('click', (e)=>{
     ts[stage].done = true;
     ts[stage].date = todayISO();
     logActivity();
+    finishTasksFor(subject, topic, stage);
     renderAll();
     save();
     return;
@@ -5560,6 +5655,8 @@ document.getElementById('resetBtn').addEventListener('click', async ()=>{
   examDate = null;
   mockTests = [];
   habitLog = {};
+  targetTicks = {};
+  applyTargetTicks();
   renderAll();
   await save();
 });
@@ -5624,6 +5721,7 @@ async function storageGet(key){
 // Every change ends in save(), so redrawing here keeps all the pages in step with each other.
 // Sections with half-typed forms (to-do being edited, new calendar event) are left alone.
 function refreshViews(){
+  renderTargetsCard();
   renderStats();
   if(!editingTodoId && !reschedulingTodoId) renderTodos();
   const newEvent = document.getElementById('calEventTitle');
@@ -5648,7 +5746,7 @@ async function save(){
   refreshViews();
   const note = document.getElementById('saveNote');
   const raw = JSON.stringify({
-    state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, plannerSeen:true
+    state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, targetTicks, plannerSeen:true
   });
   const result = await storageSet(STORAGE_KEY, raw);
   if(result.ok) lastSavedRaw = raw;
@@ -5688,6 +5786,8 @@ function applySavedData(parsed){
   librarySeeded = !!parsed.librarySeeded;
   mcqLog = parsed.mcqLog || [];
   bookmarks = parsed.bookmarks || [];
+  targetTicks = parsed.targetTicks || {};
+  applyTargetTicks();
   if(parsed.profileName) profileName = parsed.profileName;
   if(googleEmail==='shardatejnani@gmail.com') googleEmail = 'cpt8707@gmail.com';
   if(calSrc==='shardatejnani@gmail.com') calSrc = 'cpt8707@gmail.com';
@@ -6001,8 +6101,10 @@ function renderPapers(){
     const meta = PAPER_META[sb.id] || {n:'', re:/$^/};
     const ms = mockTests.filter(m=>meta.re.test(m.paper||''));
     const avg = ms.length ? Math.round(ms.reduce((a,m)=>a+(m.score/(m.maxMarks||100))*100,0)/ms.length) : null;
+    const mcq = mcqLog.filter(m=>meta.n && m.paper.startsWith(meta.n)), att = mcq.reduce((a,m)=>a+m.attempted,0);
+    const mcqNote = att ? '<span>MCQs '+Math.round(mcq.reduce((a,m)=>a+m.correct,0)/att*100)+'%</span>' : '';
     return '<div class="paper-card" data-pid="'+sb.id+'"><div class="pc-ic">'+iconSvg('book')+'</div><div class="pc-name">'+escapeHtml(sb.name)+'</div><div class="pc-sub">'+meta.n+' · '+topics.length+' topics</div>'
-      +'<div class="pc-bar"><i style="width:'+pct+'%"></i></div><div class="pc-meta"><span>'+pct+'% started</span><span>'+mastered+' mastered</span><span>'+ms.length+' mock'+(ms.length===1?'':'s')+(avg!==null?' · avg '+avg+'%':'')+'</span></div></div>';
+      +'<div class="pc-bar"><i style="width:'+pct+'%"></i></div><div class="pc-meta"><span>'+pct+'% started</span><span>'+mastered+' mastered</span><span>'+ms.length+' mock'+(ms.length===1?'':'s')+(avg!==null?' · avg '+avg+'%':'')+'</span>'+mcqNote+'</div></div>';
   }).join('');
 }
 function renderRqBanner(){
@@ -6080,7 +6182,7 @@ function renderMotivCard(){
   const $ = id=>document.getElementById(id);
   document.getElementById('paperGrid').addEventListener('click', e=>{
     const c = e.target.closest('.paper-card'); if(!c) return;
-    document.querySelector('.main-tab[data-section="tracker"]').click();
+    jumpToTopic(c.dataset.pid, SYLLABUS.group1.some(x=>x.id===c.dataset.pid) ? 'group1' : 'group2');
   });
   $('ctaPlanBtn').addEventListener('click', ()=>{ document.querySelector('.main-tab[data-section="schedule"]').click(); });
   $('libChips').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; libCat=b.dataset.c; renderLibrary(); });
@@ -6176,7 +6278,6 @@ load();
 
 /* ===== Planner look: Today page (hero, day dial, tiles, My day, Needs attention) =====
    Only reads data the tracker already keeps; it saves nothing of its own. */
-let claudeToday = null;   // today's entry from targets.json, set by renderClaudeTargets()
 const PL_DAY = {start:5, end:23};
 const SUBJECT_TONE = [[/account/i,'blue'],[/law/i,'violet'],[/tax|gst/i,'coral'],[/cost/i,'sun'],[/audit/i,'green'],[/financial|strategic/i,'sky'],[/well/i,'pink']];
 function subjectTone(s){ const m = SUBJECT_TONE.find(([re])=>re.test(s||'')); return m ? m[1] : 'ink'; }
@@ -6186,7 +6287,7 @@ function fmtMin(m){ const h=Math.floor(m/60); return ((h%12)||12)+':'+String(m%6
 // Today's time slots: blocks from the Schedule page, plus targets that carry "start" and "end" ("HH:MM").
 function plannerSlots(){
   const ok = t => /^\d{1,2}:\d{2}$/.test(t||'');
-  const targets = ((claudeToday && claudeToday.targets) || []).filter(t=>ok(t.start) && ok(t.end))
+  const targets = targetsFor(todayISO()).filter(t=>ok(t.start) && ok(t.end))
     .map(t=>({s:toMin(t.start), e:toMin(t.end), title:t.text, done:!!t.done, tone:subjectTone(t.subject)}));
   const own = blocks.filter(b=>b.date===todayISO()).map(b=>({s:toMin(b.start), e:toMin(b.end), title:b.title, color:b.color, tone:'blue'}));
   return targets.concat(own).filter(x=>x.e>x.s).sort((a,b)=>a.s-b.s);
@@ -6228,7 +6329,7 @@ function renderPlannerHero(slots, now, mins){
   const phase = mins<300 || mins>=1140 ? 'night' : mins<480 ? 'dawn' : mins<990 ? 'day' : 'dusk';
   const hello = mins<300 ? 'Still up' : mins<720 ? 'Good morning' : mins<1020 ? 'Good afternoon' : 'Good evening';
   const hero = document.getElementById('plHero');
-  const targets = (claudeToday && claudeToday.targets) || [];
+  const targets = targetsFor(todayISO());
   const done = targets.filter(t=>t.done).length;
   const days = examDate ? daysBetween(todayISO(), examDate) : null;
   const line = targets.length ? (done===targets.length ? 'Every target for today is done.' : `${done} of ${targets.length} targets done today.`) : 'No targets set for today yet.';
@@ -6251,7 +6352,7 @@ function renderPlannerTiles(due){
     const ts = ensureTopicState(sb.id,tp.id), n = STAGES.filter(s=>ts[s].done).length;
     topics++; all += STAGES.length; ticks += n; if(n || chapterStudiedOn(tp.name)) started++;
   }));
-  const targets = (claudeToday && claudeToday.targets) || [], done = targets.filter(t=>t.done).length;
+  const targets = targetsFor(todayISO()), done = targets.filter(t=>t.done).length;
   const next = getRevisionEvents().filter(e=>e.date>todayISO()).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const pct = all ? Math.round(ticks/all*100) : 0, streak = computeStreak();
   const tile = (tone,icon,name,big,sub,go,bar) => `<button class="pl-tile" data-tone="${tone}" data-pl-go="${go}"><span class="pl-tile-h">${iconSvg(icon)}${name}</span><b>${big}</b>${bar===undefined?'':`<span class="pl-tile-bar"><i style="width:${bar}%"></i></span>`}<span class="pl-tile-s">${sub}</span></button>`;
@@ -6325,12 +6426,10 @@ setInterval(()=>{
 // Today's targets: set and ticked by Claude in targets.json (same repo).
 // A target may also carry "start" and "end" ("HH:MM", India time) to show in My day and on the dial.
 // "chapter" (exact chapter name from the syllabus) marks that chapter as studied once the target is done.
-// Read-only here; tell Claude in the project chat what you finished.
+// Ticks made on this site are kept in targetTicks with the rest of the saved data; targets.json itself is never changed from here.
 async function renderClaudeTargets(){
   const card = document.getElementById('claudeTargetsCard');
   if(!card) return;
-  const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const todayIST = new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
   let data;
   try{
     const res = await fetch('targets.json?t='+Date.now(), {cache:'no-store'});
@@ -6343,13 +6442,18 @@ async function renderClaudeTargets(){
     return;
   }
   const days = (data && data.days) || {};
-  const day = days[todayIST];
-  claudeToday = day || null;
-  if(JSON.stringify(days)!==JSON.stringify(claudeDays)){
-    claudeDays = days;
+  if(JSON.stringify(days)!==JSON.stringify(claudeRaw)){
+    claudeRaw = days;
+    applyTargetTicks();
     refreshViews();
     if(!isTyping()){ renderGroup('group1'); renderGroup('group2'); }
-  } else renderPlanner();
+  } else { renderTargetsCard(); renderPlanner(); }
+}
+function renderTargetsCard(){
+  const card = document.getElementById('claudeTargetsCard');
+  if(!card || !Object.keys(claudeRaw).length) return;
+  const esc = escapeHtml, days = claudeDays;
+  const todayIST = todayISO(), day = days[todayIST];
   const later = Object.keys(days).filter(d=>d>todayIST).sort();
   const nextKey = later[0];
   const fmt = iso => new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});
@@ -6363,7 +6467,7 @@ async function renderClaudeTargets(){
       <div class="ct-bar"><div style="width:${pct}%"></div></div>
       ${day.targets.map(t=>`
         <div class="ct-row ${t.done?'done':''}" data-tone="${subjectTone(t.subject)}">
-          <div class="ct-box"></div>
+          <button class="ct-box" ${t.mine ? `data-target-tick="${escapeAttr(t.key)}"` : 'disabled title="Ticked by Claude"'} aria-pressed="${t.done}" aria-label="${escapeAttr(t.text)}"></button>
           <div style="flex:1;"><div class="ct-text">${esc(t.text)}</div>${t.subject?`<div class="ct-subj">${esc(t.subject)}</div>`:''}</div>
         </div>`).join('')}`;
   } else {
@@ -6372,7 +6476,8 @@ async function renderClaudeTargets(){
   if(nextKey && days[nextKey].targets && days[nextKey].targets.length){
     body += `<div class="ct-next"><b>Next (${fmt(nextKey)}):</b> ${days[nextKey].targets.map(t=>esc(t.text)).join(' · ')}</div>`;
   }
-  body += `<div class="ct-foot">Set by Claude. Tell Claude in the project chat what you finished and it ticks them here.</div>`;
+  const mine = targetsFor(todayIST).filter(t=>t.done && t.mine).length;
+  body += `<div class="ct-foot">Tick targets here or on the To-Do page. Claude can't see your ticks, so tell it in the project chat before it plans tomorrow.${mine ? ` <button class="ct-copy" id="ctCopyBtn">Copy what I finished</button>` : ''}</div>`;
   card.innerHTML = body;
   card.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML = iconSvg(el.dataset.icon); });
 }
