@@ -448,6 +448,7 @@
   tbody tr:hover{background:var(--surface-alt);}
   td.topic-cell{text-align:left;padding-left:8px;font-size:0.85rem;line-height:1.3;font-weight:700;}
   td.topic-cell .topic-note{font-size:0.67rem;color:var(--ink-soft);font-weight:500;margin-top:2px;}
+  td.topic-cell .topic-studied{color:var(--txt-success);font-weight:700;}
   .topic-actions{margin-top:4px;}
   .topic-todo-btn{cursor:pointer;color:var(--primary);font-size:0.68rem;font-weight:700;opacity:0.7;}
   .topic-todo-btn:hover{opacity:1;text-decoration:underline;}
@@ -550,6 +551,7 @@
   .cal-dot.type-event{background:var(--primary);}
   .cal-dot.type-other{background:var(--accent);}
   .cal-dot.type-revision{background:var(--revision);}
+  .cal-dot.type-target{background:var(--success);}
   .cal-day-panel{background:var(--surface);border:2.5px solid var(--border);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:16px;}
   .cal-event-item{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1.5px dashed var(--border);}
   .cal-event-item:last-child{border-bottom:none;}
@@ -1587,6 +1589,8 @@
   .tl-lane{position:absolute;left:64px;right:0;top:0;bottom:0;}
   .tl-block{position:absolute;left:8px;right:8px;border-radius:12px;padding:6px 10px;font-size:.8rem;font-weight:700;color:#fff;overflow:hidden;box-shadow:0 6px 14px rgba(0,0,0,0.12);display:flex;flex-direction:column;gap:2px;}
   .tl-block small{font-weight:500;opacity:.9;}
+  .tl-target{background:var(--surface-alt);color:var(--ink);border:1px solid var(--border);border-left:4px solid var(--primary);box-shadow:none;}
+  .tl-target.done span{text-decoration:line-through;color:var(--ink-soft);}
   .tl-block .tl-x{position:absolute;top:4px;right:8px;background:transparent;border:none !important;color:#fff;cursor:pointer;font-size:.8rem;opacity:.85;}
   .tl-block a{color:#fff;font-size:.7rem;text-decoration:underline;}
   .tl-now{position:absolute;left:64px;right:0;height:2px;background:#E11D48;z-index:2;}
@@ -3545,14 +3549,17 @@ let visualStyle = 'planner';
            on badges/tags/pills; brutalist dark mode redesigned to keep cards light (matches
            reference behavior) instead of inverting, avoiding the contrast issue entirely
    1.4.0 — Planner look (default): hero with day dial, tiles, My day, Needs attention; phone layout
+   1.5.0 — Pages stay in step: daily targets, to-dos, blocks and exam date shared across Calendar,
+           Schedule, streak and XP; open tabs share one copy; backup restore brings back everything
    ------------------------------------------
    Versioning: MAJOR.MINOR.PATCH
    MAJOR — a visual/structural overhaul (new theme system, layout rebuild)
    MINOR — a new feature (new tab, new tracked data type, new card)
    PATCH — bug fixes, wording, small tweaks, no new capability
 */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 let activityDates = {};
+let claudeDays = {};   // targets.json days, filled by renderClaudeTargets(); never saved with the tracker data
 let sessionsCompleted = 0;
 let timerSeconds = 25*60;
 let timerMode = 'work';
@@ -3588,11 +3595,18 @@ function escapeHtml(s){
 }
 function isoDate(y,m,d){ return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
 function logActivity(){ const d = todayISO(); activityDates[d] = (activityDates[d]||0)+1; }
+// Targets ticked in targets.json, by day. They count as activity next to what is ticked on this site.
+function targetsFor(d){ return (claudeDays[d] && claudeDays[d].targets) || []; }
+function activityOn(d){ return (activityDates[d]||0) + targetsFor(d).filter(t=>t.done).length; }
+// A target can name its syllabus chapter in "chapter" (exact chapter name). Returns the latest day it was ticked.
+function chapterStudiedOn(name){
+  return Object.keys(claudeDays).filter(d=>targetsFor(d).some(t=>t.done && t.chapter===name)).sort().pop() || null;
+}
 function computeStreak(){
   let streak = 0;
   let d = todayISO();
-  if(!activityDates[d]) d = addDays(d, -1);
-  while(activityDates[d]){
+  if(!activityOn(d)) d = addDays(d, -1);
+  while(activityOn(d)){
     streak++;
     d = addDays(d, -1);
   }
@@ -3738,9 +3752,10 @@ function renderGroup(groupKey){
     topics.forEach(t=>{
       const ts = ensureTopicState(subject.id, t.id);
       const nd = computeNextDue(ts);
+      const studied = chapterStudiedOn(t.name);
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td class="topic-cell">${t.name}${t.note ? `<div class="topic-note">${t.note}</div>` : ''}<div class="topic-actions"><span class="topic-todo-btn" data-subject="${subject.id}" data-topic="${t.id}">+ To-Do</span> · <span class="doubt-toggle ${ts.doubtText ? 'has-notes' : ''}" data-subject="${subject.id}" data-topic="${t.id}">Doubts${ts.doubtText ? ' •' : ''}</span>${t.custom ? ` · <span class="rm" data-rm="${subject.id}|${t.id}">remove</span>`:''}</div><textarea class="doubt-textarea" data-subject="${subject.id}" data-topic="${t.id}" placeholder="Jot down doubts or notes for this topic...">${escapeHtml(ts.doubtText||'')}</textarea></td>
+        <td class="topic-cell">${t.name}${t.note ? `<div class="topic-note">${t.note}</div>` : ''}${studied ? `<div class="topic-note topic-studied">Studied ${fmtDate(studied)}</div>` : ''}<div class="topic-actions"><span class="topic-todo-btn" data-subject="${subject.id}" data-topic="${t.id}">+ To-Do</span> · <span class="doubt-toggle ${ts.doubtText ? 'has-notes' : ''}" data-subject="${subject.id}" data-topic="${t.id}">Doubts${ts.doubtText ? ' •' : ''}</span>${t.custom ? ` · <span class="rm" data-rm="${subject.id}|${t.id}">remove</span>`:''}</div><textarea class="doubt-textarea" data-subject="${subject.id}" data-topic="${t.id}" placeholder="Jot down doubts or notes for this topic...">${escapeHtml(ts.doubtText||'')}</textarea></td>
         <td>${renderPriorityCell(t.priority, t.pyq)}</td>
         ${subject.hasLectures ? renderLectureCell(subject.id, t, ts) : ''}
         ${STAGES.map(st=>{
@@ -4141,13 +4156,22 @@ function getRevisionEvents(){
   });
   return result;
 }
+// To-dos with a due date and the exam date, shown next to events. Read-only here: change them where they live.
+function getLinkedEvents(){
+  const out = todos.filter(t=>!t.done && t.dueDate).map(t=>({id:'due-'+t.id, date:t.dueDate, title:t.text, type:'deadline', virtual:true, from:'To-Do'}));
+  if(examDate) out.push({id:'exam-date', date:examDate, title:'CA Inter exam starts', type:'test', virtual:true, from:'exam countdown'});
+  return out;
+}
 function getEventsForDate(iso){
-  return events.filter(e=>e.date===iso).concat(getRevisionEvents().filter(e=>e.date===iso));
+  const byTime = (a,b)=>(a.start||'').localeCompare(b.start||'');
+  const when = x => x.start && x.end ? `${fmtMin(toMin(x.start))} – ${fmtMin(toMin(x.end))} · ` : '';
+  const targets = targetsFor(iso).slice().sort(byTime).map((t,i)=>({id:'target-'+iso+'-'+i, date:iso, title:t.text, type:'target', done:!!t.done, virtual:true, from:when(t)+'daily targets'}));
+  const own = schedBlocksFor(iso).map(b=>({id:'cal-'+b.id, date:iso, title:b.title, type:'other', virtual:true, from:when(b)+'Schedule'}));
+  return events.concat(getLinkedEvents(), getRevisionEvents()).filter(e=>e.date===iso).concat(targets, own);
 }
 function getUpcomingEvents(limit){
   const today = todayISO();
-  return events.filter(e=>e.date>=today)
-    .concat(getRevisionEvents().filter(e=>e.date>=today))
+  return events.concat(getLinkedEvents(), getRevisionEvents()).filter(e=>e.date>=today)
     .sort((a,b)=>a.date.localeCompare(b.date))
     .slice(0, limit||8);
 }
@@ -4169,7 +4193,7 @@ function renderCalendar(){
     const classes = ['cal-day'];
     if(iso===todayIso) classes.push('today');
     if(iso===selectedCalDate) classes.push('selected');
-    const dots = dayEvents.slice(0,4).map(e=>`<span class="cal-dot type-${e.type}"></span>`).join('');
+    const dots = [...new Set(dayEvents.map(e=>e.type))].map(type=>`<span class="cal-dot type-${type}"></span>`).join('');
     html += `<div class="${classes.join(' ')}" data-date="${iso}">
       <div class="cal-day-num">${d}</div>
       <div class="cal-dots">${dots}</div>
@@ -4195,8 +4219,8 @@ function renderCalDayPanel(){
       <div class="cal-event-item">
         <span class="cal-dot type-${e.type}"></span>
         <div>
-          <div style="font-weight:600;">${escapeHtml(e.title)}</div>
-          ${e.virtual ? `<div style="font-size:0.68rem;color:var(--ink-soft);">From CA Tracker</div>` : ''}
+          <div style="font-weight:600;${e.done?'text-decoration:line-through;color:var(--ink-soft);':''}">${escapeHtml(e.title)}</div>
+          ${e.virtual ? `<div style="font-size:0.68rem;color:var(--ink-soft);">${e.from ? escapeHtml(e.from.charAt(0).toUpperCase()+e.from.slice(1)) : 'From CA Tracker'}${e.done?' · done':''}</div>` : ''}
         </div>
         ${e.virtual ? '' : `<span class="cal-event-del" data-id="${e.id}">${iconSvg('x')}</span>`}
       </div>
@@ -4244,7 +4268,7 @@ function renderUpcoming(){
       <span class="cal-dot type-${e.type}"></span>
       <div>
         <div style="font-weight:600;">${escapeHtml(e.title)}</div>
-        <div style="font-size:0.72rem;color:var(--ink-soft);">${e.date===today ? 'Today' : fmtDate(e.date)}${e.virtual ? ' · From CA Tracker' : ''}</div>
+        <div style="font-size:0.72rem;color:var(--ink-soft);">${e.date===today ? 'Today' : fmtDate(e.date)}${e.virtual ? ' · From '+(e.from||'CA Tracker') : ''}</div>
       </div>
       ${e.virtual ? '' : `<span class="cal-event-del" data-id="${e.id}">${iconSvg('x')}</span>`}
     </div>
@@ -4263,7 +4287,7 @@ function renderDashboardExtras(){
       <span class="mini-dot type-${e.type}"></span>
       <div style="flex:1;">
         <div style="font-weight:600;font-size:0.85rem;">${escapeHtml(e.title)}</div>
-        <div style="font-size:0.72rem;color:var(--ink-soft);">${e.date===today ? 'Today' : fmtDate(e.date)}${e.virtual ? ' · Tracker' : ''}</div>
+        <div style="font-size:0.72rem;color:var(--ink-soft);">${e.date===today ? 'Today' : fmtDate(e.date)}${e.virtual ? ' · '+(e.from||'Tracker') : ''}</div>
       </div>
     </div>
   `).join('') : `<div class="dash-empty">Nothing scheduled — add a test or deadline in the Calendar tab.</div>`;
@@ -4289,7 +4313,7 @@ function renderActivityChart(){
   if(!container) return;
   const days = [];
   for(let i=6;i>=0;i--){ days.push(addDays(todayISO(), -i)); }
-  const counts = days.map(d=>activityDates[d]||0);
+  const counts = days.map(activityOn);
   const max = Math.max(1, ...counts);
   container.innerHTML = days.map((d,i)=>{
     const pct = Math.max(4, Math.round((counts[i]/max)*100));
@@ -4949,7 +4973,7 @@ function renderExamCountdown(){
   if(!body) return;
   if(!examDate){
     body.innerHTML = `
-      <div class="dash-empty">Set your Jan 2027 attempt date to see a countdown.</div>
+      <div class="dash-empty">Set your exam date to see a countdown.</div>
       <div class="countdown-set">
         <input type="date" id="examDateInput">
         <button id="examDateSaveBtn">Set</button>
@@ -4962,7 +4986,6 @@ function renderExamCountdown(){
         if(!val) return;
         examDate = val;
         renderExamCountdown();
-        renderPlanner();
         save();
       });
     }
@@ -5111,7 +5134,7 @@ function renderMockChart(){
 /* ============ BACKUP & RESTORE ============ */
 function exportData(){
   try{
-    const bundle = {state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks};
+    const bundle = {state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, plannerSeen:true};
     const blob = new Blob([JSON.stringify(bundle, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -5131,25 +5154,10 @@ function importDataFromFile(file){
   reader.onload = (e)=>{
     try{
       const parsed = JSON.parse(e.target.result);
-      state = parsed.state || {};
-      customTopics = parsed.customTopics || {};
-      todos = parsed.todos || [];
-      events = parsed.events || [];
-      theme = parsed.theme || 'light';
-      visualStyle = parsed.visualStyle || 'brutalist';
-      activityDates = parsed.activityDates || {};
-      sessionsCompleted = parsed.sessionsCompleted || 0;
-      examDate = parsed.examDate || null;
-      mockTests = parsed.mockTests || [];
-      mcqLog = parsed.mcqLog || [];
-      bookmarks = parsed.bookmarks || [];
-      habits = parsed.habits || habits;
-      habitLog = parsed.habitLog || {};
-      library = parsed.library || [];
-      driveFolder = parsed.driveFolder || '';
-      driveView = parsed.driveView || 'list';
-      calSrc = parsed.calSrc || '';
-      calMode = parsed.calMode || 'WEEK';
+      applySavedData(parsed);
+      // Backups made before these markers existed: keep the look they carry and don't refill the library.
+      if(!parsed.plannerSeen && parsed.visualStyle) visualStyle = parsed.visualStyle;
+      if(parsed.librarySeeded === undefined) librarySeeded = true;
       applyTheme();
       applyVisualStyle();
       renderAll();
@@ -5613,11 +5621,37 @@ async function storageGet(key){
   return null;
 }
 
+// Every change ends in save(), so redrawing here keeps all the pages in step with each other.
+// Sections with half-typed forms (to-do being edited, new calendar event) are left alone.
+function refreshViews(){
+  renderStats();
+  if(!editingTodoId && !reschedulingTodoId) renderTodos();
+  const newEvent = document.getElementById('calEventTitle');
+  if(!newEvent || !newEvent.value) renderCalendar();
+  renderDashboardExtras();
+  renderMockTests();
+  renderSubjectProgress();
+  renderRevisionSplit();
+  renderHabits();
+  renderRevisionTracker();
+  renderTestAnalytics();
+  renderXpCard();
+  renderRqBanner();
+  renderHeatmap();
+  renderPapers();
+  renderSchedDay();
+  renderSchedule();
+}
+
+let lastSavedRaw = null;   // what this tab last read from or wrote to storage
 async function save(){
+  refreshViews();
   const note = document.getElementById('saveNote');
-  const result = await storageSet(STORAGE_KEY, JSON.stringify({
+  const raw = JSON.stringify({
     state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, plannerSeen:true
-  }));
+  });
+  const result = await storageSet(STORAGE_KEY, raw);
+  if(result.ok) lastSavedRaw = raw;
   if(result.ok && result.mode==='cloud'){
     note.textContent = 'Saved to your Claude account';
   } else if(result.ok && result.mode==='local'){
@@ -5627,40 +5661,44 @@ async function save(){
   }
 }
 
+function applySavedData(parsed){
+  state = parsed.state || {};
+  customTopics = parsed.customTopics || {};
+  todos = parsed.todos || [];
+  events = parsed.events || [];
+  theme = parsed.theme || 'light';
+  visualStyle = parsed.visualStyle || 'planner';
+  // One-time switch to the new Planner look; the palette button still cycles the older looks.
+  if(!parsed.plannerSeen) visualStyle = 'planner';
+  activityDates = parsed.activityDates || {};
+  sessionsCompleted = parsed.sessionsCompleted || 0;
+  // ICAI notice of 21 Dec 2026: Group I starts on 4 May 2027. Earlier defaults move to it.
+  examDate = parsed.examDate || '2027-05-04';
+  if(examDate==='2027-01-15' || examDate==='2027-05-01') examDate = '2027-05-04';
+  mockTests = parsed.mockTests || [];
+  habits = parsed.habits || habits;
+  habitLog = parsed.habitLog || {};
+  library = parsed.library || [];
+  driveFolder = parsed.driveFolder || '';
+  driveView = parsed.driveView || 'list';
+  calSrc = parsed.calSrc || '';
+  calMode = parsed.calMode || 'WEEK';
+  if(parsed.googleEmail !== undefined) googleEmail = parsed.googleEmail;
+  blocks = parsed.blocks || [];
+  librarySeeded = !!parsed.librarySeeded;
+  mcqLog = parsed.mcqLog || [];
+  bookmarks = parsed.bookmarks || [];
+  if(parsed.profileName) profileName = parsed.profileName;
+  if(googleEmail==='shardatejnani@gmail.com') googleEmail = 'cpt8707@gmail.com';
+  if(calSrc==='shardatejnani@gmail.com') calSrc = 'cpt8707@gmail.com';
+}
+
 async function load(){
   try{
     const raw = await storageGet(STORAGE_KEY);
     if(raw){
-      const parsed = JSON.parse(raw);
-      state = parsed.state || {};
-      customTopics = parsed.customTopics || {};
-      todos = parsed.todos || [];
-      events = parsed.events || [];
-      theme = parsed.theme || 'light';
-      visualStyle = parsed.visualStyle || 'planner';
-      // One-time switch to the new Planner look; the palette button still cycles the older looks.
-      if(!parsed.plannerSeen) visualStyle = 'planner';
-      activityDates = parsed.activityDates || {};
-      sessionsCompleted = parsed.sessionsCompleted || 0;
-      // ICAI notice of 21 Dec 2026: Group I starts on 4 May 2027. Earlier defaults move to it.
-      examDate = parsed.examDate || '2027-05-04';
-      if(examDate==='2027-01-15' || examDate==='2027-05-01') examDate = '2027-05-04';
-      mockTests = parsed.mockTests || [];
-      habits = parsed.habits || habits;
-      habitLog = parsed.habitLog || {};
-      library = parsed.library || [];
-      driveFolder = parsed.driveFolder || '';
-      driveView = parsed.driveView || 'list';
-      calSrc = parsed.calSrc || '';
-      calMode = parsed.calMode || 'WEEK';
-      if(parsed.googleEmail !== undefined) googleEmail = parsed.googleEmail;
-      blocks = parsed.blocks || [];
-      librarySeeded = !!parsed.librarySeeded;
-      mcqLog = parsed.mcqLog || [];
-      bookmarks = parsed.bookmarks || [];
-      if(parsed.profileName) profileName = parsed.profileName;
-      if(googleEmail==='shardatejnani@gmail.com') googleEmail = 'cpt8707@gmail.com';
-      if(calSrc==='shardatejnani@gmail.com') calSrc = 'cpt8707@gmail.com';
+      applySavedData(JSON.parse(raw));
+      lastSavedRaw = raw;
     }
   }catch(err){ /* start fresh */ }
   seedLibrary();
@@ -5670,6 +5708,30 @@ async function load(){
   applyVisualStyle();
   renderAll();
 }
+
+// The tracker open in a second tab or window: take over what the other one saved,
+// so the two match and an old tab can't write over newer progress.
+let redrawWaiting = false;
+function isTyping(){ return !!document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName); }
+function redrawAll(){
+  if(isTyping()){ redrawWaiting = true; return; }
+  redrawWaiting = false;
+  applyTheme();
+  applyVisualStyle();
+  renderAll();
+}
+async function syncFromStorage(){
+  const raw = await storageGet(STORAGE_KEY);
+  if(!raw || raw===lastSavedRaw) return;
+  try{ applySavedData(JSON.parse(raw)); }catch(err){ return; }
+  lastSavedRaw = raw;
+  seedLibrary();
+  seedLibrary2();
+  redrawAll();
+}
+window.addEventListener('storage', e=>{ if(e.key===STORAGE_KEY) syncFromStorage(); });
+window.addEventListener('pageshow', e=>{ if(e.persisted) syncFromStorage(); });
+document.addEventListener('focusout', ()=>{ if(redrawWaiting) setTimeout(()=>{ if(redrawWaiting) redrawAll(); }, 300); });
 
 
 /* ===== Library (Drive) & Schedule (Calendar) ===== */
@@ -5702,6 +5764,8 @@ function urlKind(u){
   if(/t\.me|telegram/i.test(u)) return 'TG';
   return 'Link';
 }
+// Leaves an embed alone when nothing about it changed, so redraws don't reload it.
+function setEmbed(el, html){ if(el.dataset.html===html && el.querySelector('iframe')) return; el.dataset.html = html; el.innerHTML = html; }
 function renderDriveEmbed(){
   const el = document.getElementById('driveEmbed');
   if(!el) return;
@@ -5713,7 +5777,7 @@ function renderDriveEmbed(){
     el.innerHTML = '<div class="embed-empty">No folder linked yet. Paste a Drive folder link above.</div>';
     return;
   }
-  el.innerHTML = '<iframe loading="lazy" title="Google Drive folder" src="https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(id)+authQ('&')+'#'+driveView+'"></iframe>';
+  setEmbed(el, '<iframe loading="lazy" title="Google Drive folder" src="https://drive.google.com/embeddedfolderview?id='+encodeURIComponent(id)+authQ('&')+'#'+driveView+'"></iframe>');
   document.getElementById('driveOpenBtn').href = 'https://drive.google.com/drive/folders/'+encodeURIComponent(id)+authQ('?');
 }
 function renderLibrary(){
@@ -5769,7 +5833,7 @@ function renderCalEmbed(){
     el.innerHTML = '<div class="embed-empty">Enter your Google Calendar email above to see it here.</div>';
     return;
   }
-  el.innerHTML = '<iframe loading="lazy" title="Google Calendar" src="https://calendar.google.com/calendar/embed?src='+encodeURIComponent(calSrc)+'&ctz=Asia%2FKolkata&mode='+calMode+'&showTitle=0&showPrint=0&showTz=0'+authQ('&')+'"></iframe>';
+  setEmbed(el, '<iframe loading="lazy" title="Google Calendar" src="https://calendar.google.com/calendar/embed?src='+encodeURIComponent(calSrc)+'&ctz=Asia%2FKolkata&mode='+calMode+'&showTitle=0&showPrint=0&showTz=0'+authQ('&')+'"></iframe>');
 }
 function ymd(iso){ return iso.replace(/-/g,''); }
 function buildScheduleItems(){
@@ -5895,7 +5959,7 @@ const PAPER_META = {
   'fmsm':{n:'Paper 6', re:/financial|strategic/i}
 };
 function bestStreak(){
-  const days = Object.keys(activityDates).filter(d=>activityDates[d]>0).sort();
+  const days = [...new Set([...Object.keys(activityDates), ...Object.keys(claudeDays)])].filter(d=>activityOn(d)>0).sort();
   let best=0,cur=0,prev=null;
   days.forEach(d=>{ cur = (prev && daysBetween(prev,d)===1) ? cur+1 : 1; if(cur>best) best=cur; prev=d; });
   return best;
@@ -5915,7 +5979,7 @@ function renderHeatmap(){
     for(let d=0; d<7; d++){
       const iso = addDays(startISO, w*7+d);
       if(iso>today){ html += '<div class="heat-cell" style="visibility:hidden"></div>'; continue; }
-      const c = activityDates[iso]||0;
+      const c = activityOn(iso);
       const lvl = c===0?0:c<2?1:c<4?2:c<7?3:4;
       html += '<div class="heat-cell'+(lvl?' l'+lvl:'')+(iso===today?' today':'')+'" title="'+fmtDate(iso)+': '+c+' action'+(c===1?'':'s')+'"></div>';
     }
@@ -5932,7 +5996,7 @@ function renderPapers(){
   el.innerHTML = flat.map(sb=>{
     const topics = allTopicsFor(sb);
     let started=0, mastered=0;
-    topics.forEach(tp=>{ const ts=ensureTopicState(sb.id,tp.id); if(ts.r1.done) started++; if(STAGES.every(s=>ts[s].done)) mastered++; });
+    topics.forEach(tp=>{ const ts=ensureTopicState(sb.id,tp.id); if(STAGES.some(s=>ts[s].done) || chapterStudiedOn(tp.name)) started++; if(STAGES.every(s=>ts[s].done)) mastered++; });
     const pct = topics.length ? Math.round(started/topics.length*100) : 0;
     const meta = PAPER_META[sb.id] || {n:'', re:/$^/};
     const ms = mockTests.filter(m=>meta.re.test(m.paper||''));
@@ -5948,7 +6012,7 @@ function renderRqBanner(){
   const days = examDate ? daysBetween(today, examDate) : null;
   const due = todos.filter(t=>!t.done && t.dueDate && t.dueDate<=today).length;
   let rev=0; Object.values(SYLLABUS).flat().forEach(sb=>allTopicsFor(sb).forEach(tp=>{ const nd=computeNextDue(ensureTopicState(sb.id,tp.id)); if(nd.date && nd.date<=today) rev++; }));
-  const todayBlocks = blocks.filter(b=>b.date===today).length;
+  const todayBlocks = plannerSlots().length;
   el.innerHTML = '<b>'+(days!==null && days>=0 ? days+' days to your exam' : 'Set your exam date')+'</b><span class="rq-sep">·</span><span>'+due+' task'+(due===1?'':'s')+' due</span><span class="rq-sep">·</span><span>'+rev+' revision'+(rev===1?'':'s')+' due</span><span class="rq-sep">·</span><span>'+todayBlocks+' block'+(todayBlocks===1?'':'s')+' planned today</span>';
 }
 function renderSidebarProfile(){
@@ -5984,12 +6048,21 @@ function renderSchedDay(){
   const startH=5, endH=23, rowH=52;
   let rows=''; for(let h=startH; h<endH; h++){ rows += '<div class="tl-row"><div class="tl-hour">'+((h%12)||12)+' '+(h<12?'AM':'PM')+'</div></div>'; }
   let lane='';
-  schedBlocksFor(schedDay).forEach(b=>{
+  const own = schedBlocksFor(schedDay);
+  const targets = targetsFor(schedDay).filter(t=>t.start && t.end && toMin(t.end)>toMin(t.start));
+  const clash = (x,list) => list.some(y=>toMin(x.start)<toMin(y.end) && toMin(y.start)<toMin(x.end));
+  // Daily targets sit on the same timeline, read-only; where one overlaps your own block they share the width.
+  targets.forEach(t=>{
+    const top = Math.max(0, ((toMin(t.start)-startH*60)/60)*rowH);
+    const h = Math.max(30, ((toMin(t.end)-toMin(t.start))/60)*rowH-3);
+    lane += '<div class="tl-block tl-target'+(t.done?' done':'')+'" style="top:'+top+'px;height:'+h+'px;'+(clash(t,own)?'right:51%;':'')+'"><span>'+escapeHtml(t.text)+'</span><small>'+escapeHtml(t.start+' – '+t.end)+' · '+(t.done?'done':'target')+'</small></div>';
+  });
+  own.forEach(b=>{
     const top = ((toMin(b.start)-startH*60)/60)*rowH;
     const h = Math.max(30, ((toMin(b.end)-toMin(b.start))/60)*rowH-3);
     const gd = schedDay.replace(/-/g,'');
     const link = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(b.title)+'&dates='+gd+'T'+b.start.replace(':','')+'00/'+gd+'T'+b.end.replace(':','')+'00&ctz=Asia%2FKolkata'+authQ('&');
-    lane += '<div class="tl-block" style="top:'+top+'px;height:'+h+'px;background:'+b.color+'">'+escapeHtml(b.title)+'<small>'+b.start+' – '+b.end+'</small>'+(h>62?'<a class="no-print" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(link)+'">+ Google Calendar</a>':'')+'<button class="tl-x no-print" data-bdel="'+b.id+'" aria-label="Delete block">✕</button></div>';
+    lane += '<div class="tl-block" style="top:'+top+'px;height:'+h+'px;background:'+b.color+(clash(b,targets)?';left:51%':'')+'">'+escapeHtml(b.title)+'<small>'+b.start+' – '+b.end+'</small>'+(h>62?'<a class="no-print" target="_blank" rel="noopener noreferrer" href="'+escapeHtml(link)+'">+ Google Calendar</a>':'')+'<button class="tl-x no-print" data-bdel="'+b.id+'" aria-label="Delete block">✕</button></div>';
   });
   let now='';
   if(schedDay===today){ const n=new Date(); const mins=n.getHours()*60+n.getMinutes(); if(mins>=startH*60 && mins<endH*60) now='<div class="tl-now" style="top:'+(((mins-startH*60)/60)*rowH)+'px"></div>'; }
@@ -6029,6 +6102,7 @@ const MCQ_PAPERS = [['Advanced Accounting','Paper 1'],['Corporate & Other Laws',
 function computeXp(){
   let xp = 0;
   xp += todos.filter(t=>t.done).length*10;
+  xp += Object.keys(claudeDays).reduce((a,d)=>a+targetsFor(d).filter(t=>t.done).length,0)*10;
   Object.values(SYLLABUS).flat().forEach(sb=>allTopicsFor(sb).forEach(tp=>{ const ts=ensureTopicState(sb.id,tp.id); xp += STAGES.filter(x=>ts[x].done).length*20; }));
   xp += mockTests.length*30;
   xp += mcqLog.reduce((a,m)=>a+m.attempted+m.correct,0);
@@ -6093,8 +6167,8 @@ function renderRankerExtras(){ renderXpCard(); renderMcqCard(); renderBmCard(); 
 
 function renderLibrarySchedule(){ renderAccount(); renderRankerExtras(); renderDriveEmbed(); renderLibrary(); renderCalEmbed(); renderSchedule(); }
 
-document.getElementById('todayBadge').textContent = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
-document.getElementById('todayBadge2').textContent = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+function paintTodayBadges(){ ['todayBadge','todayBadge2'].forEach(id=>{ document.getElementById(id).textContent = new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }); }
+paintTodayBadges();
 const versionTagEl = document.getElementById('versionTag');
 if(versionTagEl) versionTagEl.textContent = ' · v' + APP_VERSION;
 renderMockChapterOptions();
@@ -6175,7 +6249,7 @@ function renderPlannerTiles(due){
   let ticks=0, all=0, started=0, topics=0;
   flat.forEach(sb=>allTopicsFor(sb).forEach(tp=>{
     const ts = ensureTopicState(sb.id,tp.id), n = STAGES.filter(s=>ts[s].done).length;
-    topics++; all += STAGES.length; ticks += n; if(n) started++;
+    topics++; all += STAGES.length; ticks += n; if(n || chapterStudiedOn(tp.name)) started++;
   }));
   const targets = (claudeToday && claudeToday.targets) || [], done = targets.filter(t=>t.done).length;
   const next = getRevisionEvents().filter(e=>e.date>todayISO()).sort((a,b)=>a.date.localeCompare(b.date))[0];
@@ -6234,10 +6308,23 @@ document.addEventListener('click', e=>{
 // Move the sun, dial and "Now" marker along while the page stays open.
 setInterval(()=>{ if(!document.hidden && document.getElementById('section-dashboard').classList.contains('active')) renderPlanner(); }, 60000);
 // Coming back to the page picks up targets that were ticked in the meantime.
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) renderClaudeTargets(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ syncFromStorage(); renderClaudeTargets(); } });
+// While it stays open: check for newly ticked targets every 5 minutes, and move everything on at midnight.
+let shownDay = todayISO();
+setInterval(()=>{ if(!document.hidden) renderClaudeTargets(); }, 300000);
+setInterval(()=>{
+  if(shownDay===todayISO()) return;
+  if(schedDay===shownDay) schedDay = todayISO();
+  if(revisionViewDate===shownDay) revisionViewDate = todayISO();
+  shownDay = todayISO();
+  paintTodayBadges();
+  renderClaudeTargets();
+  redrawAll();
+}, 30000);
 
 // Today's targets: set and ticked by Claude in targets.json (same repo).
 // A target may also carry "start" and "end" ("HH:MM", India time) to show in My day and on the dial.
+// "chapter" (exact chapter name from the syllabus) marks that chapter as studied once the target is done.
 // Read-only here; tell Claude in the project chat what you finished.
 async function renderClaudeTargets(){
   const card = document.getElementById('claudeTargetsCard');
@@ -6250,6 +6337,7 @@ async function renderClaudeTargets(){
     if(!res.ok) throw new Error(res.status);
     data = await res.json();
   }catch(err){
+    if(Object.keys(claudeDays).length) return;   // keep showing the last good copy
     card.innerHTML = `<h3><span data-icon="target"></span>Today's targets</h3><div class="dash-empty">Couldn't load today's targets right now. Try refreshing.</div>`;
     card.querySelectorAll('[data-icon]').forEach(el=>{ el.innerHTML = iconSvg(el.dataset.icon); });
     return;
@@ -6257,7 +6345,11 @@ async function renderClaudeTargets(){
   const days = (data && data.days) || {};
   const day = days[todayIST];
   claudeToday = day || null;
-  renderPlanner();
+  if(JSON.stringify(days)!==JSON.stringify(claudeDays)){
+    claudeDays = days;
+    refreshViews();
+    if(!isTyping()){ renderGroup('group1'); renderGroup('group2'); }
+  } else renderPlanner();
   const later = Object.keys(days).filter(d=>d>todayIST).sort();
   const nextKey = later[0];
   const fmt = iso => new Date(iso+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'2-digit',month:'short'});

@@ -7,6 +7,7 @@
       "targets": [
         {
           "subject": "Advanced Accounting",
+          "chapter": "Introduction to Accounting Standards & Framework",
           "text": "Intro to Accounting Standards & Framework (Lec 1)",
           "done": false
         },
@@ -22,6 +23,7 @@
         },
         {
           "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
           "text": "Incorporation of Company: first half",
           "done": false
         }
@@ -37,6 +39,7 @@
         },
         {
           "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
           "text": "Incorporation of Company: second half",
           "done": false
         },
@@ -52,6 +55,7 @@
       "targets": [
         {
           "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
           "text": "Ch 1 Basic Concepts: old tax regime",
           "done": true
         },
@@ -62,6 +66,7 @@
         },
         {
           "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: started lectures",
           "done": true
         },
@@ -82,6 +87,7 @@
       "targets": [
         {
           "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
           "text": "Ch 1 Basic Concepts: new tax regime (sec 115BAC) + compare with old",
           "done": false
         },
@@ -92,11 +98,13 @@
         },
         {
           "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: next lectures (operating, financial, combined)",
           "done": false
         },
         {
           "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: practice 5 questions",
           "done": false
         },
@@ -119,6 +127,7 @@
         },
         {
           "subject": "Auditing and Ethics",
+          "chapter": "Nature, Objective and Scope of Audit",
           "text": "Lec 1 + read ICAI module Ch 1 (Nature, Objective & Scope of Audit) + short notes + MCQs (started, finish tomorrow)",
           "done": false,
           "start": "12:30",
@@ -126,6 +135,7 @@
         },
         {
           "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
           "text": "Basics lecture",
           "done": true,
           "start": "10:10",
@@ -133,6 +143,7 @@
         },
         {
           "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
           "text": "Incorporation of Company",
           "done": false,
           "start": "15:00",
@@ -140,6 +151,7 @@
         },
         {
           "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: revision",
           "done": false,
           "start": "16:45",
@@ -187,6 +199,7 @@
         },
         {
           "subject": "Auditing and Ethics",
+          "chapter": "Nature, Objective and Scope of Audit",
           "text": "Finish Lec 1 + one page of short notes",
           "done": true,
           "start": "09:00",
@@ -194,6 +207,7 @@
         },
         {
           "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
           "text": "Revise Basics + finish homework",
           "done": true,
           "start": "10:45",
@@ -208,6 +222,7 @@
         },
         {
           "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: revision",
           "done": false,
           "start": "14:45",
@@ -255,6 +270,7 @@
         },
         {
           "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: revision",
           "done": true,
           "start": "09:00",
@@ -269,6 +285,7 @@
         },
         {
           "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
           "text": "Incorporation of Company",
           "done": true,
           "start": "11:30",
@@ -283,6 +300,7 @@
         },
         {
           "subject": "Auditing and Ethics",
+          "chapter": "Nature, Objective and Scope of Audit",
           "text": "Read ICAI module Ch 1 + MCQs",
           "done": true,
           "start": "15:45",
@@ -323,6 +341,7 @@
         },
         {
           "subject": "Advanced Accounting",
+          "chapter": "Introduction to Accounting Standards & Framework",
           "text": "Intro to Accounting Standards & Framework (Lec 1)",
           "done": false,
           "start": "09:00",
@@ -337,6 +356,7 @@
         },
         {
           "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: practice questions",
           "done": false,
           "start": "14:00",
@@ -344,6 +364,7 @@
         },
         {
           "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
           "text": "Incorporation: revision + MCQs",
           "done": false,
           "start": "15:45",
