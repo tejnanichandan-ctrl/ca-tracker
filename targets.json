@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-24T22:10:00+05:30",
+  "updated": "2026-12-26T07:25:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -323,19 +323,19 @@
       ]
     },
     "2026-12-25": {
-      "note": "Starting Advanced Accounting today. Exams: Group I from 4 May 2027.",
+      "note": "Strong day. AA Lec 1 moves to 27 Dec, Law revision to 26 Dec.",
       "targets": [
         {
           "subject": "Wellbeing",
           "text": "Sudarshan Kriya",
-          "done": false,
+          "done": true,
           "start": "07:00",
           "end": "07:30"
         },
         {
           "subject": "Wellbeing",
           "text": "Yoga",
-          "done": false,
+          "done": true,
           "start": "07:30",
           "end": "08:15"
         },
@@ -350,7 +350,7 @@
         {
           "subject": "Income Tax",
           "text": "Revise + homework from 24 Dec lecture",
-          "done": false,
+          "done": true,
           "start": "11:00",
           "end": "12:30"
         },
@@ -358,7 +358,7 @@
           "subject": "Financial Management",
           "chapter": "Financing Decisions — Leverages",
           "text": "Leverage: practice questions",
-          "done": false,
+          "done": true,
           "start": "14:00",
           "end": "15:30"
         },
@@ -373,8 +373,85 @@
         {
           "subject": "Auditing and Ethics",
           "text": "Lec 2",
-          "done": false,
+          "done": true,
           "start": "17:30",
+          "end": "19:00"
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times",
+          "done": true,
+          "start": "19:30",
+          "end": "20:15"
+        },
+        {
+          "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
+          "text": "DT lecture (extra)",
+          "done": true
+        },
+        {
+          "subject": "Financial Management",
+          "chapter": "Scope and Objectives of Financial Management",
+          "text": "FM short notes (extra)",
+          "done": true
+        }
+      ]
+    },
+    "2026-12-26": {
+      "note": "Main focus: college assignment (submission 31 Dec). Then revise this week's CA work.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya + Yoga",
+          "done": false,
+          "start": "07:30",
+          "end": "08:45"
+        },
+        {
+          "subject": "College",
+          "text": "College assignment, part 1",
+          "done": false,
+          "start": "09:00",
+          "end": "11:00"
+        },
+        {
+          "subject": "College",
+          "text": "College assignment, part 2",
+          "done": false,
+          "start": "11:15",
+          "end": "13:00"
+        },
+        {
+          "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
+          "text": "Revise this week's DT lectures",
+          "done": false,
+          "start": "14:00",
+          "end": "15:00"
+        },
+        {
+          "subject": "Financial Management",
+          "chapter": "Financing Decisions — Leverages",
+          "text": "Revise Leverage + short notes",
+          "done": false,
+          "start": "15:15",
+          "end": "16:15"
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
+          "text": "Incorporation: revision + MCQs",
+          "done": false,
+          "start": "16:30",
+          "end": "17:45"
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "chapter": "Nature, Objective and Scope of Audit",
+          "text": "Revise Audit Lec 1 and 2",
+          "done": false,
+          "start": "18:00",
           "end": "19:00"
         },
         {
@@ -383,6 +460,19 @@
           "done": false,
           "start": "19:30",
           "end": "20:15"
+        }
+      ]
+    },
+    "2026-12-27": {
+      "note": "Advanced Accounting starts. Add the rest when you send your list.",
+      "targets": [
+        {
+          "subject": "Advanced Accounting",
+          "chapter": "Introduction to Accounting Standards & Framework",
+          "text": "Intro to Accounting Standards & Framework (Lec 1)",
+          "done": false,
+          "start": "09:00",
+          "end": "10:45"
         }
       ]
     }
