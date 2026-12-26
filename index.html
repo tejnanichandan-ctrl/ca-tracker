@@ -280,12 +280,18 @@
   .habit-name{font-weight:700;font-size:0.85rem;}
   .habit-name.checked{text-decoration:line-through;opacity:0.6;}
   .habit-streak{font-size:0.7rem;color:var(--ink-soft);margin-top:1px;}
+  .habit-days{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px;}
+  .habit-days i{width:11px;height:11px;border-radius:3px;background:var(--surface-alt);box-shadow:inset 0 0 0 1px var(--border);}
+  .habit-days i.on{background:var(--success);box-shadow:none;}
+  .habit-days i.today{outline:1.5px solid var(--primary);outline-offset:1px;}
+  .habit-days-note{font-size:0.7rem;color:var(--ink-soft);margin-top:8px;}
   .habit-del{color:var(--ink-soft);background:none;border:none;cursor:pointer;padding:4px;}
   .habit-del:hover{color:var(--danger);}
   .habit-progress-track{height:8px;background:var(--surface-alt);border:1.5px solid var(--border);border-radius:5px;overflow:hidden;margin-bottom:12px;}
   .habit-progress-fill{height:100%;background:var(--success);border-radius:4px;transition:width 0.3s ease;}
   .habit-add{display:flex;gap:8px;margin-top:12px;}
   .habit-add input{
+    min-width:0;
     flex:1;padding:9px 12px;border:2.5px solid var(--border);border-radius:9px;font-size:0.82rem;
     font-family:'Inter',sans-serif;background:var(--surface-alt);color:var(--ink);
   }
@@ -3541,7 +3547,9 @@ let habits = [
   {id:'h2', name:"Revise Yesterday's Topics"},
   {id:'h3', name:'Practice 20 MCQs'},
   {id:'h4', name:'Read Theory Notes'},
-  {id:'h5', name:'No Phone While Studying'}
+  {id:'h5', name:'No Phone While Studying'},
+  {id:'h-kriya', name:'Sudarshan Kriya'},
+  {id:'h-yoga', name:'Yoga'}
 ];
 let habitLog = {};
 let editingDateKey = null;
@@ -3561,6 +3569,7 @@ let visualStyle = 'planner';
            Schedule, streak and XP; open tabs share one copy; backup restore brings back everything
    1.5.1 — Daily targets and due revisions appear in To-Do and can be ticked anywhere; revision tasks tick
            their round in CA Tracker and back; mock scores show in CA Tracker and Calendar
+   1.7.0 — Sudarshan Kriya and yoga targets tick the matching habits; habits show their last 14 days
    1.6.0 — Phone and laptop sync through a private Firebase copy (cloud-sync.js)
    ------------------------------------------
    Versioning: MAJOR.MINOR.PATCH
@@ -3568,7 +3577,7 @@ let visualStyle = 'planner';
    MINOR — a new feature (new tab, new tracked data type, new card)
    PATCH — bug fixes, wording, small tweaks, no new capability
 */
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.7.0';
 let activityDates = {};
 let claudeRaw = {};     // targets.json days as published, filled by renderClaudeTargets(); never saved
 let claudeDays = {};    // the same days with your own ticks applied, see applyTargetTicks()
@@ -4510,11 +4519,47 @@ function renderRevisionSplit(){
   `;
 }
 
-function habitStreak(habitId){
+// Habits that are also daily targets. A habit and a Wellbeing target belong together when the same word is in both,
+// so "Sudarshan Kriya + Yoga" as one target covers both habits. habitLog only holds ticks that no target holds.
+const HABIT_WORDS = [/kriya/i, /yoga/i];
+function habitTargets(d, word){ return targetsFor(d).filter(t=>/well/i.test(t.subject||'') && word.test(t.text)); }
+function wordDone(d, word){ return habitTargets(d,word).some(t=>t.done) || habits.some(h=>word.test(h.name) && habitLog[d] && habitLog[d][h.id]); }
+function habitDone(h, d){
+  if(habitLog[d] && habitLog[d][h.id]) return true;
+  const words = HABIT_WORDS.filter(w=>w.test(h.name));
+  return words.length>0 && words.every(w=>habitTargets(d,w).some(t=>t.done));
+}
+function toggleHabit(id){
+  const h = habits.find(x=>x.id===id), d = todayISO();
+  if(!h) return;
+  const log = habitLog[d] || (habitLog[d] = {});
+  const linked = [...new Set(HABIT_WORDS.filter(w=>w.test(h.name)).flatMap(w=>habitTargets(d,w)))];
+  const wordsOf = t => HABIT_WORDS.filter(w=>w.test(t.text));
+  const partners = t => habits.filter(x=>wordsOf(t).some(w=>w.test(x.name)));
+  if(!habitDone(h,d)){
+    log[id] = true;
+    const finished = linked.filter(t=>!t.done && wordsOf(t).every(w=>wordDone(d,w)));
+    finished.forEach(t=>{ targetTicks[t.key] = true; });
+    applyTargetTicks();
+    finished.forEach(t=>partners(t).forEach(x=>{ delete log[x.id]; if(!habitDone(x,d)) log[x.id] = true; }));
+    if(!finished.length) logActivity();
+  } else {
+    if(linked.some(t=>t.done && !t.mine)) return;   // ticked in targets.json, so it is changed there
+    const undone = linked.filter(t=>t.done);
+    // One target can cover two habits: the other one stays done.
+    undone.forEach(t=>partners(t).forEach(x=>{ if(habitDone(x,d)) log[x.id] = true; }));
+    undone.forEach(t=>{ delete targetTicks[t.key]; });
+    delete log[id];
+    applyTargetTicks();
+  }
+  renderHabits();
+  save();
+}
+function habitStreak(h){
   let streak = 0;
   let d = todayISO();
-  if(!(habitLog[d] && habitLog[d][habitId])) d = addDays(d,-1);
-  while(habitLog[d] && habitLog[d][habitId]){
+  if(!habitDone(h,d)) d = addDays(d,-1);
+  while(habitDone(h,d)){
     streak++;
     d = addDays(d,-1);
   }
@@ -4525,8 +4570,9 @@ function renderHabits(){
   const countLabel = document.getElementById('habitsCountLabel');
   const progressFill = document.getElementById('habitsProgressFill');
   if(!body) return;
-  const todayLog = habitLog[todayISO()] || {};
-  const doneCount = habits.filter(h=>todayLog[h.id]).length;
+  const today = todayISO();
+  const lastDays = Array.from({length:14}, (_,i)=>addDays(today, i-13));
+  const doneCount = habits.filter(h=>habitDone(h,today)).length;
   if(countLabel) countLabel.textContent = `${doneCount}/${habits.length}`;
   if(progressFill) progressFill.style.width = (habits.length ? Math.round((doneCount/habits.length)*100) : 0) + '%';
   if(!habits.length){
@@ -4534,19 +4580,21 @@ function renderHabits(){
     return;
   }
   body.innerHTML = habits.map(h=>{
-    const checked = !!todayLog[h.id];
-    const streak = habitStreak(h.id);
+    const checked = habitDone(h,today);
+    const streak = habitStreak(h);
+    const count = lastDays.filter(d=>habitDone(h,d)).length;
     return `
       <div class="habit-item">
         <div class="habit-check ${checked?'checked':''}" data-habit="${h.id}"></div>
         <div class="habit-body">
           <div class="habit-name ${checked?'checked':''}">${escapeHtml(h.name)}</div>
           <div class="habit-streak">${streak>0 ? streak+'-day streak' : 'No streak yet'}</div>
+          <div class="habit-days" role="img" aria-label="Done on ${count} of the last 14 days">${lastDays.map(d=>`<i class="${habitDone(h,d)?'on':''}${d===today?' today':''}" title="${fmtDate(d)}: ${habitDone(h,d)?'done':'not done'}"></i>`).join('')}</div>
         </div>
         <button class="habit-del" data-habit-del="${h.id}">${iconSvg('x')}</button>
       </div>
     `;
-  }).join('');
+  }).join('') + '<div class="habit-days-note">Last 14 days, today on the right</div>';
 }
 
 /* ============ REVISION TRACKER PAGE (added) ============ */
@@ -5226,7 +5274,7 @@ function renderMockChart(){
 /* ============ BACKUP & RESTORE ============ */
 function exportData(){
   try{
-    const bundle = {state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, targetTicks, plannerSeen:true};
+    const bundle = {state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, targetTicks, wellbeingHabits:true, plannerSeen:true};
     const blob = new Blob([JSON.stringify(bundle, null, 2)], {type:'application/json'});
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -5419,13 +5467,7 @@ document.addEventListener('click', (e)=>{
   }
   const habitCheck = e.target.closest('.habit-check');
   if(habitCheck){
-    const d = todayISO();
-    if(!habitLog[d]) habitLog[d] = {};
-    const id = habitCheck.dataset.habit;
-    habitLog[d][id] = !habitLog[d][id];
-    if(habitLog[d][id]) logActivity();
-    renderHabits();
-    save();
+    toggleHabit(habitCheck.dataset.habit);
     return;
   }
   const habitDel = e.target.closest('.habit-del');
@@ -5754,7 +5796,7 @@ async function save(){
   refreshViews();
   const note = document.getElementById('saveNote');
   const raw = JSON.stringify({
-    state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, targetTicks, plannerSeen:true
+    state, customTopics, todos, events, theme, visualStyle, activityDates, sessionsCompleted, examDate, mockTests, habits, habitLog, library, driveFolder, driveView, calSrc, calMode, googleEmail, blocks, librarySeeded, profileName, mcqLog, bookmarks, targetTicks, wellbeingHabits:true, plannerSeen:true
   });
   const result = await storageSet(STORAGE_KEY, raw);
   if(result.ok) lastSavedRaw = raw;
@@ -5784,6 +5826,10 @@ function applySavedData(parsed){
   if(examDate==='2027-01-15' || examDate==='2027-05-01') examDate = '2027-05-04';
   mockTests = parsed.mockTests || [];
   habits = parsed.habits || habits;
+  // One-time: add the two wellbeing habits. Deleting them afterwards sticks.
+  if(!parsed.wellbeingHabits) [['h-kriya','Sudarshan Kriya',/kriya/i],['h-yoga','Yoga',/yoga/i]].forEach(([id,name,word])=>{
+    if(!habits.some(h=>word.test(h.name))) habits.push({id, name});
+  });
   habitLog = parsed.habitLog || {};
   library = parsed.library || [];
   driveFolder = parsed.driveFolder || '';
