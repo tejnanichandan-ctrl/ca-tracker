@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-26T07:25:00+05:30",
+  "updated": "2026-12-27T21:45:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -473,6 +473,71 @@
           "done": false,
           "start": "09:00",
           "end": "10:45"
+        }
+      ]
+    },
+    "2026-12-28": {
+      "note": "Assignment first (due 31 Dec), then Advanced Accounting and this week's revision.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya + Yoga",
+          "done": false,
+          "start": "07:30",
+          "end": "08:45"
+        },
+        {
+          "subject": "College",
+          "text": "College assignment, part 1",
+          "done": false,
+          "start": "09:00",
+          "end": "11:00"
+        },
+        {
+          "subject": "College",
+          "text": "College assignment, part 2",
+          "done": false,
+          "start": "11:15",
+          "end": "13:00"
+        },
+        {
+          "subject": "Advanced Accounting",
+          "chapter": "Introduction to Accounting Standards & Framework",
+          "text": "Intro to Accounting Standards & Framework (Lec 1)",
+          "done": false,
+          "start": "14:00",
+          "end": "15:45"
+        },
+        {
+          "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
+          "text": "DT revision",
+          "done": false,
+          "start": "16:00",
+          "end": "17:00"
+        },
+        {
+          "subject": "Financial Management",
+          "chapter": "Scope and Objectives of Financial Management",
+          "text": "Revise FM Ch 1 from short notes",
+          "done": false,
+          "start": "17:15",
+          "end": "18:15"
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
+          "text": "Incorporation: revision + MCQs",
+          "done": false,
+          "start": "18:30",
+          "end": "19:30"
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times",
+          "done": false,
+          "start": "19:45",
+          "end": "20:30"
         }
       ]
     }
