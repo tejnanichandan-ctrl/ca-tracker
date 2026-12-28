@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-28T22:15:00+05:30",
+  "updated": "2026-12-28T22:20:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -563,7 +563,7 @@
       ]
     },
     "2026-12-29": {
-      "note": "Tuesday is Audit day. Evening is free for catch-up.",
+      "note": "Tuesday: Audit main, Costing lecture, FM/SM revision. Evening free for catch-up.",
       "targets": [
         {
           "subject": "Wellbeing",
@@ -594,25 +594,32 @@
           "end": "13:00"
         },
         {
-          "subject": "Financial Management",
-          "text": "FM lecture",
+          "subject": "Cost and Management Accounting",
+          "text": "Costing lecture",
           "done": false,
           "start": "14:00",
           "end": "16:00"
         },
         {
-          "subject": "Financial Management",
-          "text": "FM practice questions",
+          "subject": "Cost and Management Accounting",
+          "text": "Costing practice",
           "done": false,
           "start": "16:15",
-          "end": "17:00"
+          "end": "16:45"
+        },
+        {
+          "subject": "Financial Management",
+          "text": "FM/SM revision",
+          "done": false,
+          "start": "16:45",
+          "end": "17:30"
         },
         {
           "subject": "Auditing and Ethics",
-          "text": "Audit MCQs",
+          "text": "Audit MCQs + review",
           "done": false,
-          "start": "17:15",
-          "end": "17:45"
+          "start": "17:30",
+          "end": "18:00"
         },
         {
           "subject": "Other",
@@ -624,7 +631,7 @@
       ]
     },
     "2026-12-30": {
-      "note": "Wednesday is Accounts day. More gets added when you send your list.",
+      "note": "Wednesday: Accounts main, Law + writing practice, DT lecture + practice.",
       "targets": [
         {
           "subject": "Wellbeing",
@@ -644,8 +651,31 @@
         {
           "subject": "Corporate and Other Laws",
           "chapter": "Incorporation of Company & Matters Incidental",
-          "text": "Incorporation: revision + MCQs",
-          "done": false
+          "text": "Incorporation: revision + writing practice",
+          "done": false,
+          "start": "11:15",
+          "end": "12:45"
+        },
+        {
+          "subject": "Income Tax",
+          "text": "DT lecture",
+          "done": false,
+          "start": "14:00",
+          "end": "16:00"
+        },
+        {
+          "subject": "Income Tax",
+          "text": "DT practice",
+          "done": false,
+          "start": "16:15",
+          "end": "17:00"
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times",
+          "done": false,
+          "start": "18:00",
+          "end": "18:45"
         }
       ]
     }
