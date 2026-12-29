@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-28T22:20:00+05:30",
+  "updated": "2026-12-29T21:55:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -563,75 +563,75 @@
       ]
     },
     "2026-12-29": {
-      "note": "Tuesday: Audit main, Costing lecture, FM/SM revision. Evening free for catch-up.",
+      "note": "Audit day done in full!",
       "targets": [
         {
           "subject": "Wellbeing",
           "text": "Sudarshan Kriya + Yoga",
-          "done": false,
+          "done": true,
           "start": "06:30",
           "end": "07:45"
         },
         {
           "subject": "Auditing and Ethics",
           "text": "Audit lecture",
-          "done": false,
+          "done": true,
           "start": "09:00",
           "end": "11:00"
         },
         {
           "subject": "Auditing and Ethics",
           "text": "Audit revision",
-          "done": false,
+          "done": true,
           "start": "11:15",
           "end": "12:15"
         },
         {
           "subject": "Auditing and Ethics",
           "text": "Audit writing practice",
-          "done": false,
+          "done": true,
           "start": "12:15",
           "end": "13:00"
         },
         {
           "subject": "Cost and Management Accounting",
           "text": "Costing lecture",
-          "done": false,
+          "done": true,
           "start": "14:00",
           "end": "16:00"
         },
         {
           "subject": "Cost and Management Accounting",
           "text": "Costing practice",
-          "done": false,
+          "done": true,
           "start": "16:15",
           "end": "16:45"
         },
         {
           "subject": "Financial Management",
           "text": "FM/SM revision",
-          "done": false,
+          "done": true,
           "start": "16:45",
           "end": "17:30"
         },
         {
           "subject": "Auditing and Ethics",
           "text": "Audit MCQs + review",
-          "done": false,
+          "done": true,
           "start": "17:30",
           "end": "18:00"
         },
         {
           "subject": "Other",
           "text": "Economic Times",
-          "done": false,
+          "done": true,
           "start": "18:00",
           "end": "18:45"
         }
       ]
     },
     "2026-12-30": {
-      "note": "Wednesday: Accounts main, Law + writing practice, DT lecture + practice.",
+      "note": "Wednesday: Accounts main, Law + writing practice, DT lecture + practice. Evening free for catch-up.",
       "targets": [
         {
           "subject": "Wellbeing",
@@ -649,12 +649,20 @@
           "end": "11:00"
         },
         {
+          "subject": "Advanced Accounting",
+          "chapter": "Introduction to Accounting Standards & Framework",
+          "text": "AA practice questions from Lec 1",
+          "done": false,
+          "start": "11:15",
+          "end": "12:00"
+        },
+        {
           "subject": "Corporate and Other Laws",
           "chapter": "Incorporation of Company & Matters Incidental",
           "text": "Incorporation: revision + writing practice",
           "done": false,
-          "start": "11:15",
-          "end": "12:45"
+          "start": "12:00",
+          "end": "13:00"
         },
         {
           "subject": "Income Tax",
