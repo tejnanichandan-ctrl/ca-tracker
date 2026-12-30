@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-29T21:55:00+05:30",
+  "updated": "2026-12-30T08:15:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -636,54 +636,40 @@
         {
           "subject": "Wellbeing",
           "text": "Sudarshan Kriya + Yoga",
-          "done": false,
-          "start": "06:30",
-          "end": "07:45"
+          "done": false
         },
         {
           "subject": "Advanced Accounting",
           "chapter": "Introduction to Accounting Standards & Framework",
           "text": "Intro to Accounting Standards & Framework (Lec 1)",
-          "done": false,
-          "start": "09:00",
-          "end": "11:00"
+          "done": false
         },
         {
           "subject": "Advanced Accounting",
           "chapter": "Introduction to Accounting Standards & Framework",
           "text": "AA practice questions from Lec 1",
-          "done": false,
-          "start": "11:15",
-          "end": "12:00"
+          "done": false
         },
         {
           "subject": "Corporate and Other Laws",
           "chapter": "Incorporation of Company & Matters Incidental",
           "text": "Incorporation: revision + writing practice",
-          "done": false,
-          "start": "12:00",
-          "end": "13:00"
+          "done": false
         },
         {
           "subject": "Income Tax",
           "text": "DT lecture",
-          "done": false,
-          "start": "14:00",
-          "end": "16:00"
+          "done": false
         },
         {
           "subject": "Income Tax",
           "text": "DT practice",
-          "done": false,
-          "start": "16:15",
-          "end": "17:00"
+          "done": false
         },
         {
           "subject": "Other",
           "text": "Economic Times",
-          "done": false,
-          "start": "18:00",
-          "end": "18:45"
+          "done": false
         }
       ]
     }
