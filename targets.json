@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-30T08:15:00+05:30",
+  "updated": "2026-12-30T21:55:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -631,7 +631,50 @@
       ]
     },
     "2026-12-30": {
-      "note": "Wednesday: Accounts main, Law + writing practice, DT lecture + practice. Evening free for catch-up.",
+      "note": "Accounts day done. Law writing practice and AA Lec 1 practice questions move to Fri 1 Jan.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya + Yoga",
+          "done": true
+        },
+        {
+          "subject": "Advanced Accounting",
+          "chapter": "Introduction to Accounting Standards & Framework",
+          "text": "Intro to Accounting Standards & Framework (Lec 1)",
+          "done": true
+        },
+        {
+          "subject": "Advanced Accounting",
+          "chapter": "Introduction to Accounting Standards & Framework",
+          "text": "Accounts revision (Schedule III format + basic intro)",
+          "done": true
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
+          "text": "Incorporation: revision",
+          "done": true
+        },
+        {
+          "subject": "Income Tax",
+          "text": "DT lecture",
+          "done": true
+        },
+        {
+          "subject": "Income Tax",
+          "text": "DT practice",
+          "done": true
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times",
+          "done": true
+        }
+      ]
+    },
+    "2026-12-31": {
+      "note": "Thursday: FM/SM main, Audit + writing practice, Costing. College assignment is due today.",
       "targets": [
         {
           "subject": "Wellbeing",
@@ -639,36 +682,56 @@
           "done": false
         },
         {
-          "subject": "Advanced Accounting",
-          "chapter": "Introduction to Accounting Standards & Framework",
-          "text": "Intro to Accounting Standards & Framework (Lec 1)",
+          "subject": "Financial Management",
+          "text": "FM lecture",
+          "done": false
+        },
+        {
+          "subject": "Financial Management",
+          "text": "FM practice questions",
+          "done": false
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "chapter": "Nature, Objective and Scope of Audit",
+          "text": "Audit revision + writing practice",
+          "done": false
+        },
+        {
+          "subject": "Cost and Management Accounting",
+          "text": "Costing lecture",
+          "done": false
+        },
+        {
+          "subject": "Cost and Management Accounting",
+          "text": "Costing practice",
+          "done": false
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times: 2 articles, note 5 difficult words",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-01": {
+      "note": "Friday: DT/IDT main, Law + writing practice, Accounts. More gets added with tomorrow's update.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya + Yoga",
+          "done": false
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
+          "text": "Incorporation: writing practice",
           "done": false
         },
         {
           "subject": "Advanced Accounting",
           "chapter": "Introduction to Accounting Standards & Framework",
           "text": "AA practice questions from Lec 1",
-          "done": false
-        },
-        {
-          "subject": "Corporate and Other Laws",
-          "chapter": "Incorporation of Company & Matters Incidental",
-          "text": "Incorporation: revision + writing practice",
-          "done": false
-        },
-        {
-          "subject": "Income Tax",
-          "text": "DT lecture",
-          "done": false
-        },
-        {
-          "subject": "Income Tax",
-          "text": "DT practice",
-          "done": false
-        },
-        {
-          "subject": "Other",
-          "text": "Economic Times",
           "done": false
         }
       ]
