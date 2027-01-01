@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2026-12-30T21:55:00+05:30",
+  "updated": "2027-01-01T05:40:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -674,22 +674,22 @@
       ]
     },
     "2026-12-31": {
-      "note": "Thursday: FM/SM main, Audit + writing practice, Costing.",
+      "note": "FM day done. Audit revision + writing practice and Costing move to Sat 2 Jan.",
       "targets": [
         {
           "subject": "Wellbeing",
           "text": "Sudarshan Kriya + Yoga",
-          "done": false
+          "done": true
         },
         {
           "subject": "Financial Management",
           "text": "FM lecture",
-          "done": false
+          "done": true
         },
         {
           "subject": "Financial Management",
           "text": "FM practice questions",
-          "done": false
+          "done": true
         },
         {
           "subject": "Auditing and Ethics",
@@ -710,16 +710,26 @@
         {
           "subject": "Other",
           "text": "Economic Times: 2 articles, note 5 difficult words",
-          "done": false
+          "done": true
         }
       ]
     },
     "2027-01-01": {
-      "note": "Friday: DT/IDT main, Law + writing practice, Accounts. More gets added with tomorrow's update.",
+      "note": "Friday: DT/IDT main, plus Law writing practice and AA practice carried over. Happy New Year!",
       "targets": [
         {
           "subject": "Wellbeing",
           "text": "Sudarshan Kriya + Yoga",
+          "done": false
+        },
+        {
+          "subject": "Income Tax",
+          "text": "DT lecture",
+          "done": false
+        },
+        {
+          "subject": "Income Tax",
+          "text": "DT practice questions",
           "done": false
         },
         {
@@ -732,6 +742,37 @@
           "subject": "Advanced Accounting",
           "chapter": "Introduction to Accounting Standards & Framework",
           "text": "AA practice questions from Lec 1",
+          "done": false
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times: 2 articles, note 5 difficult words",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-02": {
+      "note": "Saturday: pending work from Thursday.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya + Yoga",
+          "done": false
+        },
+        {
+          "subject": "Cost and Management Accounting",
+          "text": "Costing lecture",
+          "done": false
+        },
+        {
+          "subject": "Cost and Management Accounting",
+          "text": "Costing practice",
+          "done": false
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "chapter": "Nature, Objective and Scope of Audit",
+          "text": "Audit revision + writing practice",
           "done": false
         }
       ]
