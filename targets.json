@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2027-01-01T05:40:00+05:30",
+  "updated": "2027-01-02T23:05:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -773,6 +773,49 @@
           "subject": "Auditing and Ethics",
           "chapter": "Nature, Objective and Scope of Audit",
           "text": "Audit revision + writing practice",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-03": {
+      "note": "Sunday: practice, revision and pending work.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Sudarshan Kriya + Yoga",
+          "done": false
+        },
+        {
+          "subject": "Financial Management",
+          "text": "Redo the FM questions that went wrong on Thursday",
+          "done": false
+        },
+        {
+          "subject": "Advanced Accounting",
+          "chapter": "AS 12, 13 — Govt Grants, Investments",
+          "text": "AS 13 practice questions",
+          "done": false
+        },
+        {
+          "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
+          "text": "Revise Ch 1 from short notes",
+          "done": false
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
+          "text": "Incorporation writing practice: one answer",
+          "done": false
+        },
+        {
+          "subject": "Other",
+          "text": "Economic Times: 2 articles, 5 difficult words",
+          "done": false
+        },
+        {
+          "subject": "Wellbeing",
+          "text": "Journal at night",
           "done": false
         }
       ]
