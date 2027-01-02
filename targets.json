@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2027-01-02T23:20:00+05:30",
+  "updated": "2027-01-02T23:25:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -778,11 +778,16 @@
       ]
     },
     "2027-01-03": {
-      "note": "Light Sunday: EY prep, pending practice and the M&A onboarding. Tax Ch 1 revision moves to Fri 8 Jan.",
+      "note": "Packed day. Items 1-6 are the must-dos; anything marked (if time) is a bonus and isn't counted as missed.",
       "targets": [
         {
           "subject": "Wellbeing",
           "text": "Yoga",
+          "done": false
+        },
+        {
+          "subject": "College",
+          "text": "Message Costing teacher + Placement Cell about Monday's clash",
           "done": false
         },
         {
@@ -791,29 +796,34 @@
           "done": false
         },
         {
-          "subject": "Financial Management",
-          "text": "Redo the FM questions that went wrong on Thursday",
-          "done": false
-        },
-        {
           "subject": "College",
           "text": "M&A assignment: onboarding session (online)",
           "done": false
         },
         {
-          "subject": "Advanced Accounting",
-          "chapter": "AS 12, 13 — Govt Grants, Investments",
-          "text": "AS 13 practice questions",
+          "subject": "Financial Management",
+          "text": "Redo the FM questions that went wrong on Thursday",
           "done": false
         },
         {
           "subject": "Other",
-          "text": "Economic Times: 2 articles, 5 difficult words",
+          "text": "Pack bag + iron formals for EY",
+          "done": false
+        },
+        {
+          "subject": "Advanced Accounting",
+          "chapter": "AS 12, 13 — Govt Grants, Investments",
+          "text": "(if time) AS 13 practice questions",
+          "done": false
+        },
+        {
+          "subject": "Other",
+          "text": "(if time) Economic Times: 2 articles, 5 words",
           "done": false
         },
         {
           "subject": "Wellbeing",
-          "text": "Journal at night",
+          "text": "(if time) Journal at night",
           "done": false
         }
       ]
