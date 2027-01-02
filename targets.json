@@ -1,6 +1,6 @@
 {
   "about": "Daily targets set by Claude. Sharda tells Claude in the project chat what got done, and Claude ticks it here and plans the next day. Dates are India time.",
-  "updated": "2027-01-02T23:10:00+05:30",
+  "updated": "2027-01-02T23:20:00+05:30",
   "days": {
     "2026-12-15": {
       "note": "Day 1 of Phase 1A (Advanced Accounting + Law). Easy start: get the basics in place.",
@@ -778,11 +778,16 @@
       ]
     },
     "2027-01-03": {
-      "note": "Sunday: practice, revision and pending work, plus the M&A onboarding session. Law writing answer moves later in the week.",
+      "note": "Light Sunday: EY prep, pending practice and the M&A onboarding. Tax Ch 1 revision moves to Fri 8 Jan.",
       "targets": [
         {
           "subject": "Wellbeing",
           "text": "Yoga",
+          "done": false
+        },
+        {
+          "subject": "Other",
+          "text": "EY prep: laptop setup + Excel basics",
           "done": false
         },
         {
@@ -791,20 +796,14 @@
           "done": false
         },
         {
+          "subject": "College",
+          "text": "M&A assignment: onboarding session (online)",
+          "done": false
+        },
+        {
           "subject": "Advanced Accounting",
           "chapter": "AS 12, 13 — Govt Grants, Investments",
           "text": "AS 13 practice questions",
-          "done": false
-        },
-        {
-          "subject": "Income Tax",
-          "chapter": "Basic Concepts of Income Tax",
-          "text": "Revise Ch 1 from short notes",
-          "done": false
-        },
-        {
-          "subject": "College",
-          "text": "M&A assignment: onboarding session (online)",
           "done": false
         },
         {
@@ -815,6 +814,90 @@
         {
           "subject": "Wellbeing",
           "text": "Journal at night",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-04": {
+      "note": "EY GDS training week (9:30 to 6). Just one short study item in the evening.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": false
+        },
+        {
+          "subject": "College",
+          "text": "M&A assignment: Session 1 (Room 303)",
+          "done": false
+        },
+        {
+          "subject": "Corporate and Other Laws",
+          "chapter": "Incorporation of Company & Matters Incidental",
+          "text": "Incorporation writing answer",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-05": {
+      "note": "EY GDS training week (9:30 to 6). Just one short study item in the evening.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": false
+        },
+        {
+          "subject": "Auditing and Ethics",
+          "chapter": "Nature, Objective and Scope of Audit",
+          "text": "Audit revision + writing practice",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-06": {
+      "note": "EY GDS training week (9:30 to 6). Just one short study item in the evening.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": false
+        },
+        {
+          "subject": "Advanced Accounting",
+          "chapter": "AS 12, 13 — Govt Grants, Investments",
+          "text": "AS 13 practice",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-07": {
+      "note": "EY GDS training week (9:30 to 6). Just one short study item in the evening.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": false
+        },
+        {
+          "subject": "Financial Management",
+          "text": "FM practice questions",
+          "done": false
+        }
+      ]
+    },
+    "2027-01-08": {
+      "note": "EY GDS training week (9:30 to 6). Just one short study item in the evening.",
+      "targets": [
+        {
+          "subject": "Wellbeing",
+          "text": "Yoga",
+          "done": false
+        },
+        {
+          "subject": "Income Tax",
+          "chapter": "Basic Concepts of Income Tax",
+          "text": "Ch 1 revision",
           "done": false
         }
       ]
